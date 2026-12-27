@@ -311,6 +311,8 @@ pub struct Config {
     pub show_indicators: bool,
     /// The section of recently used apps that are not pinned.
     pub show_recents: bool,
+    /// Hide Muelle Settings in the Dock while preserving explicit pins.
+    pub hide_muelle_settings: bool,
     /// A divider between the pinned apps and the running apps that are not
     /// pinned. On by default.
     pub separate_pinned: bool,
@@ -786,6 +788,7 @@ impl Default for Config {
             weather_city: None,
             show_indicators: true,
             show_recents: true,
+            hide_muelle_settings: false,
             separate_pinned: true,
             bounce_on_open: true,
             dock_shimmer: true,

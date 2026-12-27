@@ -223,6 +223,7 @@
   "importSettingsError": "आयात नहीं हो सका। फिर से कोशिश करें।",
   "updatesInstall": "अपडेट करें",
   "showIndicators": "खुले ऐप के संकेतक",
+  "hideMuelleSettings": "डॉक में Muelle की सेटिंग छिपाएँ",
   "showRecents": "हाल के ऐप दिखाएँ",
   "showRecentsHint": "पिछले 3 ऐप जो पिन नहीं हैं।",
   "separatePinned": "पिन किए गए ऐप के बाद विभाजक",

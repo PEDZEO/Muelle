@@ -223,6 +223,7 @@
   "importSettingsError": "Could not import. Try again.",
   "updatesInstall": "Update",
   "showIndicators": "Open app indicators",
+  "hideMuelleSettings": "Hide Muelle Settings in the Dock",
   "showRecents": "Show recent apps",
   "showRecentsHint": "The last 3 unpinned apps.",
   "separatePinned": "Divider after pinned apps",

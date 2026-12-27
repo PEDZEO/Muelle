@@ -221,6 +221,7 @@
   "importSettingsError": "Import fehlgeschlagen. Versuche es erneut.",
   "updatesInstall": "Aktualisieren",
   "showIndicators": "Markierungen für geöffnete Apps",
+  "hideMuelleSettings": "Muelle-Einstellungen im Dock ausblenden",
   "showRecents": "Zuletzt verwendete Apps anzeigen",
   "showRecentsHint": "Die letzten 3 nicht angehefteten Apps.",
   "separatePinned": "Trennlinie nach angehefteten Apps",

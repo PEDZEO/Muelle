@@ -968,6 +968,13 @@ export function App() {
                     onChange={(showRecents) => update({ showRecents })}
                   />
                 </Row>
+                <Row label={t.hideMuelleSettings}>
+                  <Toggle
+                    label={t.hideMuelleSettings}
+                    checked={config.hideMuelleSettings ?? false}
+                    onChange={(hideMuelleSettings) => update({ hideMuelleSettings })}
+                  />
+                </Row>
                 <Row icon={<SettingIcon name="divider" />} label={t.separatePinned} hint={t.separatePinnedHint}>
                   <Toggle
                     label={t.separatePinned}

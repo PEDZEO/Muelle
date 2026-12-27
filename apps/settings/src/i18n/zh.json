@@ -223,6 +223,7 @@
   "importSettingsError": "无法导入，请重试。",
   "updatesInstall": "更新",
   "showIndicators": "已打开应用指示器",
+  "hideMuelleSettings": "在程序坞中隐藏 Muelle 设置",
   "showRecents": "显示最近使用的应用",
   "showRecentsHint": "最近打开的 3 个未固定应用。",
   "separatePinned": "固定应用后的分隔线",

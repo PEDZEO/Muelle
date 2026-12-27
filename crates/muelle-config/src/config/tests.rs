@@ -1,6 +1,17 @@
 use crate::*;
 
 #[test]
+fn hiding_muelle_settings_is_opt_in() -> Result<(), serde_json::Error> {
+    assert!(!Config::default().hide_muelle_settings);
+    let older: Config = serde_json::from_str("{}")?;
+    assert!(!older.hide_muelle_settings);
+    let enabled: Config = serde_json::from_str(r#"{"hideMuelleSettings":true}"#)?;
+    assert!(enabled.hide_muelle_settings);
+    assert_eq!(serde_json::to_value(enabled)?["hideMuelleSettings"], true);
+    Ok(())
+}
+
+#[test]
 fn retired_bluetooth_visibility_does_not_override_system_status() -> Result<(), serde_json::Error> {
     for old in [false, true] {
         let config: Config = serde_json::from_value(

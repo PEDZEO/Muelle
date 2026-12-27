@@ -223,6 +223,7 @@
   "importSettingsError": "無法匯入，請重試。",
   "updatesInstall": "更新",
   "showIndicators": "已開啟應用指示器",
+  "hideMuelleSettings": "在 Dock 中隱藏 Muelle 設定",
   "showRecents": "顯示最近使用的應用",
   "showRecentsHint": "最近開啟的 3 個未固定應用。",
   "separatePinned": "固定應用後的分隔線",

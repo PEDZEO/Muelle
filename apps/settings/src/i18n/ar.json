@@ -223,6 +223,7 @@
   "importSettingsError": "تعذّر الاستيراد. حاول مرة أخرى.",
   "updatesInstall": "تحديث",
   "showIndicators": "مؤشرات التطبيقات المفتوحة",
+  "hideMuelleSettings": "إخفاء إعدادات Muelle من شريط Dock",
   "showRecents": "إظهار التطبيقات الأخيرة",
   "showRecentsHint": "آخر 3 تطبيقات غير مثبّتة في Dock.",
   "separatePinned": "فاصل بعد التطبيقات المثبّتة",

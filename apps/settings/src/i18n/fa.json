@@ -223,6 +223,7 @@
   "importSettingsError": "وارد کردن ممکن نشد. دوباره تلاش کنید.",
   "updatesInstall": "به‌روز کردن",
   "showIndicators": "نشانگر برنامه‌های باز",
+  "hideMuelleSettings": "پنهان کردن تنظیمات Muelle در داک",
   "showRecents": "نمایش برنامه‌های اخیر",
   "showRecentsHint": "3 برنامهٔ اخیر پین‌نشده.",
   "separatePinned": "جداکننده پس از برنامه‌های پین‌شده",

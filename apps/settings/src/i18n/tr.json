@@ -223,6 +223,7 @@
   "importSettingsError": "İçe aktarılamadı. Yeniden deneyin.",
   "updatesInstall": "Güncelle",
   "showIndicators": "Açık uygulama göstergeleri",
+  "hideMuelleSettings": "Muelle ayarlarını Dock’ta gizle",
   "showRecents": "Son kullanılan uygulamaları göster",
   "showRecentsHint": "Sabitlenmemiş son 3 uygulama.",
   "separatePinned": "Sabitlenen uygulamalardan sonra ayırıcı",

@@ -328,6 +328,27 @@ impl App {
         if self.config.show_trash {
             entries.push(icon(recycle_bin::PARSING_NAME, Role::Trash, false));
         }
+        // A display preference only. Keep the tracker, explicit pins and recent history intact.
+        if self.config.hide_muelle_settings {
+            static SETTINGS: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+            if let Some(settings) = SETTINGS.get_or_init(|| {
+                std::env::current_exe()
+                    .ok()?
+                    .with_file_name("muelle-settings.exe")
+                    .to_str()
+                    .map(muelle_shell::tracker::normalize_id)
+            }) {
+                entries.retain(|entry| match (entry.role, entry.id.as_deref()) {
+                    (Role::App, Some(id)) => id != settings || self.roster.is_pinned(id),
+                    (Role::Window, Some(id)) => !window_of(id).is_some_and(|hwnd| {
+                        self.windows
+                            .iter()
+                            .any(|w| w.hwnd == hwnd && w.app_id == *settings)
+                    }),
+                    _ => true,
+                });
+            }
+        }
         // Hiding fixed items can leave a section empty. Never leave loose dividers.
         let mut previous_separator = true;
         entries.retain(|entry| {

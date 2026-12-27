@@ -231,3 +231,46 @@ fn native_window_display_changes_are_coalesced_and_minimized_windows_keep_their_
     );
     Ok(())
 }
+
+#[test]
+#[ignore = "Hidden native fixture, no desktop changes"]
+fn settings_visibility_is_reversible_and_preserves_pins() -> anyhow::Result<()> {
+    let _queue = queue()?;
+    let mut fixture = Fixture::new()?;
+    let app = &mut fixture.app;
+    let settings = muelle_shell::tracker::normalize_id(
+        &std::env::current_exe()?
+            .with_file_name("muelle-settings.exe")
+            .to_string_lossy(),
+    );
+    app.config.show_recents = true;
+    app.config.show_minimized = true;
+    app.roster = Roster::new(vec![], vec![settings.clone(), "other".into()]);
+    let visible = |app: &App, id: &str| {
+        app.current_entries()
+            .iter()
+            .any(|e| e.id.as_deref() == Some(id))
+    };
+    app.config.hide_muelle_settings = true;
+    assert!(!visible(app, &settings));
+    assert!(visible(app, "other"));
+    assert!(app.roster.recent().contains(&settings));
+    app.config.hide_muelle_settings = false;
+    assert!(visible(app, &settings));
+    app.windows = vec![TrackedWindow {
+        hwnd: 2,
+        app_id: settings.clone(),
+        minimized: true,
+    }];
+    app.roster
+        .sync(app.windows.iter().map(|w| w.app_id.as_str()));
+    app.minimized = vec![2];
+    let thumb = super::super::window_id(2);
+    assert!(visible(app, &thumb));
+    app.config.hide_muelle_settings = true;
+    assert!(!visible(app, &settings));
+    assert!(!visible(app, &thumb));
+    app.roster = Roster::new(vec![settings.clone()], vec![]);
+    assert!(visible(app, &settings));
+    Ok(())
+}

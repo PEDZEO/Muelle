@@ -223,6 +223,7 @@
   "importSettingsError": "No se pudo importar. Inténtalo de nuevo.",
   "updatesInstall": "Actualizar",
   "showIndicators": "Indicadores de apps abiertas",
+  "hideMuelleSettings": "Ocultar los ajustes de Muelle en el Dock",
   "showRecents": "Mostrar apps recientes",
   "showRecentsHint": "Las 3 últimas apps no fijadas.",
   "separatePinned": "Separador tras las apps fijadas",

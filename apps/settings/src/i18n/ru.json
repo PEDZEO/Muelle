@@ -223,6 +223,7 @@
   "importSettingsError": "Не удалось импортировать. Попробуйте ещё раз.",
   "updatesInstall": "Обновление",
   "showIndicators": "Индикаторы открытых приложений",
+  "hideMuelleSettings": "Скрывать настройки Muelle в доке",
   "showRecents": "Показывать недавние приложения",
   "showRecentsHint": "Последние три открытых приложения.",
   "separatePinned": "Разделитель после закреплённых",

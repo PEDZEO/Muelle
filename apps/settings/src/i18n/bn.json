@@ -223,6 +223,7 @@
   "importSettingsError": "ইমপোর্ট করা যায়নি। আবার চেষ্টা করুন।",
   "updatesInstall": "আপডেট করুন",
   "showIndicators": "খোলা অ্যাপের সূচক",
+  "hideMuelleSettings": "ডক থেকে Muelle সেটিংস লুকান",
   "showRecents": "সাম্প্রতিক অ্যাপ দেখান",
   "showRecentsHint": "শেষ ৩টি পিন না করা অ্যাপ।",
   "separatePinned": "পিন করা অ্যাপের পরে বিভাজক",

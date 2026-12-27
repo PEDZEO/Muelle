@@ -321,6 +321,7 @@ export interface Config {
   menuBarShelf?: boolean;
   showIndicators: boolean;
   showRecents: boolean;
+  hideMuelleSettings?: boolean;
   /** A divider between pinned apps and running apps that are not pinned. */
   separatePinned?: boolean;
   bounceOnOpen: boolean;
