@@ -1059,7 +1059,11 @@ impl App {
         // A pinned app that only hid its window is still open and keeps its
         // dot. One that is not pinned leaves the dock, as when it closes: its
         // place is the notification area (issue #343).
-        let hidden = pinned_only(self.tracker.hidden_apps(), &self.roster);
+        let hidden = if self.config.keep_hidden_apps {
+            self.tracker.hidden_apps()
+        } else {
+            pinned_only(self.tracker.hidden_apps(), &self.roster)
+        };
         let mut changed = refined
             | self.roster.sync_with_recent(
                 self.windows

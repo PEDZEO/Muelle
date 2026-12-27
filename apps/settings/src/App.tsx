@@ -1112,6 +1112,12 @@ export function App() {
                 </FeatureTiles>
               </Card>
               <Card>
+                <Row label={language === "ru" ? "Оставлять скрытые приложения в доке" : "Keep hidden apps in the Dock"}>
+                  <Toggle label={language === "ru" ? "Оставлять скрытые приложения в доке" : "Keep hidden apps in the Dock"}
+                    checked={config.keepHiddenApps ?? false} onChange={(keepHiddenApps) => update({ keepHiddenApps })} />
+                </Row>
+              </Card>
+              <Card>
                 <Row icon={<SettingIcon name="folder" />} label={t.shortcutsFolder} hint={config.shortcutsFolder ?? t.shortcutsFolderHint}>
                   <button type="button" className="push" onClick={chooseFolder}>
                     {t.shortcutsFolderChoose}

@@ -25,7 +25,11 @@ pub(super) fn keeps_app_open(app_id: &str) -> bool {
 /// desktop is cloaked, not hidden.
 pub(super) fn is_hidden(hwnd: HWND) -> bool {
     // SAFETY: Read-only queries, harmless on a destroyed handle.
-    unsafe { IsWindow(Some(hwnd)).as_bool() && !IsWindowVisible(hwnd).as_bool() }
+    unsafe {
+        IsWindow(Some(hwnd)).as_bool()
+            && (!IsWindowVisible(hwnd).as_bool()
+                || super::cloak_state(hwnd) == windows::Win32::Graphics::Dwm::DWM_CLOAKED_APP)
+    }
 }
 
 /// What tells an app's main window from the helper ones that most programs

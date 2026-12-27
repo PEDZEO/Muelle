@@ -10,6 +10,7 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- An optional Dock setting keeps unpinned apps visible when they hide their windows.
 - Your own mascot can be made from a logo: write a link in its description and
   Muelle shows that site's logo to the AI. An AI that cannot see the logo asks
   for its picture instead of making one up.
@@ -29,6 +30,7 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- Una opción del Dock mantiene visibles las apps no ancladas que ocultan sus ventanas.
 - Tu propia mascota puede salir de un logo: escribe un enlace en su descripción
   y Muelle le enseña a la IA el logo de esa web. Si la IA no puede ver el logo,
   pide la imagen en vez de inventarse otra cosa.
