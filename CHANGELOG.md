@@ -10,6 +10,7 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Turning off the holiday theme also removes frost and mist.
 - Your own mascot can be made from a logo: write a link in its description and
   Muelle shows that site's logo to the AI. An AI that cannot see the logo asks
   for its picture instead of making one up.
@@ -29,6 +30,7 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- Desactivar el tema navideño también quita la escarcha y la niebla.
 - Tu propia mascota puede salir de un logo: escribe un enlace en su descripción
   y Muelle le enseña a la IA el logo de esa web. Si la IA no puede ver el logo,
   pide la imagen en vez de inventarse otra cosa.

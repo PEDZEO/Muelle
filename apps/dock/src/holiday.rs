@@ -6,8 +6,7 @@
 //! wakes for them. They stop with the Dock out of sight, with Windows'
 //! animations off and on energy saver, and the rest stays, still.
 //!
-//! Settings can take away the hat and the snow (`Config::holiday_theme`); the
-//! frost and its mist stay, all of it within the glass.
+//! The holiday setting controls every layer, including frost and mist.
 
 use std::{cell::Cell, sync::OnceLock};
 
@@ -247,8 +246,6 @@ pub struct Holiday {
 impl Holiday {
     /// For a Dock `(length, height)` along `edge`; `None` while it is
     /// switched off. The frost goes in the `glass`, whose shape cuts it.
-    /// Without the `theme` there is only the frost and its mist, in the glass
-    /// too: with no snow to rise from, it would float over the Dock's edge.
     pub fn new(
         gfx: &Gfx,
         layers: &VisualCollection,
@@ -258,12 +255,13 @@ impl Holiday {
         scale: f32,
         theme: bool,
     ) -> Result<Option<Self>> {
+        if !theme || !HOLIDAY_DECORATION {
+            return Ok(None);
+        }
         let (Some(hat), Some(snow), Some(frost)) = (hat(), snow(), frost()) else {
             return Ok(None);
         };
-        if !HOLIDAY_DECORATION {
-            return Ok(None);
-        }
+
         let side = (height * HAT).min(HAT_LARGEST * scale).round();
         let width = if edge.is_vertical() { height } else { length };
         let [hat_area, snow_area] = areas(side, width, edge);
@@ -283,20 +281,17 @@ impl Holiday {
 
         let group = gfx.compositor.CreateContainerVisual()?;
         let children = group.Children()?;
-        if theme {
-            place(&children, snow, snow_area)?;
-        }
+        place(&children, snow, snow_area)?;
         let long = snow_area.0 + snow_area.2;
         let mut drifters = Vec::with_capacity(usize::from(PUFFS + FLAKES));
         let mist = gfx.soft_dot((1.3 * side) as u32, (0.55 * side) as u32, 0.0)?;
         mist.SetStretch(CompositionStretch::Fill)?;
         for index in 0..PUFFS {
             let puff = puff(gfx, &mist, index, side, long)?;
-            let layer = if theme { &children } else { &inside };
-            layer.InsertAtTop(&puff.visual)?;
+            children.InsertAtTop(&puff.visual)?;
             drifters.push(puff);
         }
-        if theme {
+        {
             // The hat over the snow: it hides where it begins.
             place(&children, hat, hat_area)?;
             let dot = gfx.soft_dot((6.0 * scale) as u32, (6.0 * scale) as u32, 0.45)?;
@@ -421,9 +416,7 @@ mod tests {
                 holiday.set_visible(true)?;
                 self.drifters.set(holiday.drifters.len());
             }
-            // The frost lies in the glass, and without the theme its mist too.
-            let mist = if self.theme { 0 } else { i32::from(PUFFS) };
-            assert_eq!(glass.Children()?.Count()?, 1 + mist);
+            assert_eq!(glass.Children()?.Count()?, i32::from(self.theme));
             Ok(())
         }
 
@@ -435,7 +428,7 @@ mod tests {
     /// With `MUELLE_USAGE_SHOT` set they stay a moment to be captured.
     #[test]
     #[ignore = "native: creates windows"]
-    fn native_without_the_theme_only_the_frost_and_its_mist_stay() -> Result<()> {
+    fn native_disabled_holiday_leaves_no_frost_or_mist() -> Result<()> {
         use windows::Win32::{
             Foundation::RECT,
             System::WinRT::{
@@ -484,8 +477,14 @@ mod tests {
                 drifters: Cell::new(0),
             };
             cards.push(crate::weather::Card::new(&gfx, key, &face)?);
-            let flakes = if theme { FLAKES } else { 0 };
-            assert_eq!(face.drifters.get(), usize::from(PUFFS + flakes));
+            assert_eq!(
+                face.drifters.get(),
+                if theme {
+                    usize::from(PUFFS + FLAKES)
+                } else {
+                    0
+                }
+            );
         }
         if std::env::var_os("MUELLE_USAGE_SHOT").is_some() {
             let until = std::time::Instant::now() + std::time::Duration::from_secs(6);
