@@ -554,7 +554,18 @@ pub fn run() -> Result<()> {
         "interfaz inicializada en {} ms desde app::run; comienza el bucle de mensajes",
         startup.elapsed().as_millis()
     ));
+    if let Some((enabled, win)) = APP.with_borrow(|app| {
+        app.as_ref()
+            .map(|app| (app.config.start_panel, app.config.start_panel_win))
+    }) {
+        crate::start_panel::sync_hook(main_window(), enabled && win);
+        if enabled {
+            crate::start_panel::prepare_after_startup();
+        }
+    }
+
     message_loop();
+    crate::start_panel::sync_hook(main_window(), false);
     power_mode::restore_saver();
     muelle_shell::screen::release_capture_cache();
     // The taskbar's overlay calls go back to Explorer.

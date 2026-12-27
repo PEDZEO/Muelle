@@ -23,6 +23,8 @@ use std::{env, io, path::PathBuf, process::Command, sync::Mutex, time::Duration}
 use muelle_config::Config;
 use muelle_shell::{autostart, dock_link, launcher};
 use serde::Serialize;
+mod start_panel;
+
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindowBuilder};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
@@ -65,18 +67,31 @@ fn default_config() -> Config {
 
 #[tauri::command]
 async fn set_config(
+    app: AppHandle,
     patch: serde_json::Map<String, serde_json::Value>,
     preview_mascot: Option<bool>,
 ) -> Result<Config, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let preview_mascot =
             preview_mascot.unwrap_or(false) && patch.contains_key("mascotCharacter");
+        let start_panel_changed = patch.contains_key("startPanel");
         let config = muelle_config::update_preferences(&muelle_config::default_path(), patch)
             .map_err(|error| {
                 muelle_shell::log::line(&format!("guardar ajustes: {error}"));
                 error.to_string()
             })?;
         dock_link::notify_config_changed_with_preview(preview_mascot);
+        if start_panel_changed {
+            let dispatch = app.clone();
+            let _ = dispatch.run_on_main_thread(move || {
+                // A later save may have changed the preference before this ran.
+                if get_config().start_panel {
+                    let _ = start_panel::prepare(&app);
+                } else {
+                    start_panel::release(&app);
+                }
+            });
+        }
         Ok(config)
     })
     .await
@@ -398,13 +413,28 @@ async fn update_in_background(app: AppHandle) {
     // Opening Settings meanwhile lands in this process (single instance):
     // then it stays as the user's Settings, which shows the update itself,
     // and installing must not close it under them.
-    let window_opened = || app.get_webview_window("main").is_some();
-    if let Some(update) = found.filter(|_| !window_opened())
-        && let Err(error) = update.download_and_install(|_, _| {}, || {}).await
-    {
-        eprintln!("muelle-settings: actualización: {error}");
+    let window_opened = || {
+        app.get_webview_window("main").is_some()
+            || app
+                .get_webview_window("start-panel")
+                .is_some_and(|window| window.is_visible().unwrap_or(false))
+    };
+    if let Some(update) = found.filter(|_| !window_opened()) {
+        match update.download(|_, _| {}, || {}).await {
+            Ok(installer) => {
+                let config = get_config();
+                if config.check_updates
+                    && config.auto_update
+                    && !window_opened()
+                    && let Err(error) = update.install(installer)
+                {
+                    eprintln!("muelle-settings: actualización: {error}");
+                }
+            }
+            Err(error) => eprintln!("muelle-settings: actualización: {error}"),
+        }
     }
-    if !window_opened() {
+    if !window_opened() && app.get_webview_window("start-panel").is_none() {
         app.exit(0);
     }
 }
@@ -454,8 +484,11 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
 fn main() {
     muelle_config::migrate_legacy_folder();
     let background = env::args().any(|arg| arg == UPDATE_ARG);
+    let start = env::args().any(|arg| arg == start_panel::ARG);
+    let prepare_start = env::args().any(|arg| arg == start_panel::PREPARE_ARG);
     // The Start menu entry opens this app: it also brings back a dock the user quit.
     if !background
+        && !prepare_start
         && !dock_link::is_running()
         && let Err(error) = dock_exe().and_then(|dock| Command::new(dock).spawn())
     {
@@ -464,34 +497,21 @@ fn main() {
     let result = tauri::Builder::default()
         // First, so a second launch exits before doing anything else.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
-            let section = search::section_from(args.iter().cloned());
-            // The open window checks for updates itself; a background update
-            // started meanwhile has nothing to do.
-            if !args.iter().any(|arg| arg == UPDATE_ARG) {
-                let weather = args.iter().any(|arg| arg == navigation::WEATHER_ARG);
-                if weather {
-                    app.state::<navigation::Navigation>().request_weather();
+            // Return to Windows before creating a WebView. The plugin calls
+            // this from a synchronous WM_COPYDATA handler.
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                let dispatch = app.clone();
+                if let Err(error) = dispatch.run_on_main_thread(move || {
+                    handle_second_launch(&app, &args);
+                }) {
+                    eprintln!("{error}");
                 }
-                let linked = mascot_gallery::linked_from(args.iter().cloned());
-                let shows_mascot = linked.is_some();
-                if let Some(id) = linked {
-                    app.state::<mascot_gallery::Linked>().set(id);
-                }
-                show_window(app, navigation::display_point(&args));
-                if shows_mascot {
-                    let _ = app.emit(mascot_gallery::EVENT, ());
-                }
-                // A window just opened reads the section for itself.
-                if let Some(section) = section {
-                    let _ = app.emit("show-section", section);
-                }
-                if weather {
-                    let _ = app.emit(navigation::EVENT, ());
-                }
-            }
+            });
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(PendingUpdate::default())
+        .manage(start_panel::StartApps::default())
         .manage(navigation::Navigation::new(
             env::args().any(|arg| arg == navigation::WEATHER_ARG),
         ))
@@ -503,7 +523,11 @@ fn main() {
             if let Some(id) = mascot_gallery::linked_from(env::args()) {
                 app.state::<mascot_gallery::Linked>().set(id);
             }
-            if background {
+            if start {
+                start_panel::toggle(app.handle())?;
+            } else if prepare_start {
+                start_panel::prepare(app.handle())?;
+            } else if background {
                 tauri::async_runtime::spawn(update_in_background(app.handle().clone()));
             } else {
                 show_window(
@@ -516,6 +540,13 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             get_config,
             log_frontend_error,
+            start_panel::start_apps,
+            start_panel::start_icon,
+            start_panel::launch_start_app,
+            start_panel::start_profile_name,
+            start_panel::hide_start_panel,
+            start_panel::start_panel_ready,
+            start_panel::start_system_action,
             navigation::settings_target,
             default_config,
             set_config,
@@ -563,5 +594,40 @@ fn main() {
         .run(tauri::generate_context!());
     if let Err(error) = result {
         eprintln!("muelle-settings: {error}");
+    }
+}
+
+fn handle_second_launch(app: &AppHandle, args: &[String]) {
+    if args.iter().any(|arg| arg == start_panel::ARG) {
+        if let Err(error) = start_panel::toggle(app) {
+            eprintln!("{error}");
+        }
+    } else if args.iter().any(|arg| arg == start_panel::PREPARE_ARG) {
+        let _ = start_panel::prepare(app);
+    } else if args.iter().any(|arg| arg == UPDATE_ARG) {
+        // An open Settings window checks for updates on its own.
+        if app.get_webview_window("main").is_none() {
+            tauri::async_runtime::spawn(update_in_background(app.clone()));
+        }
+    } else {
+        let weather = args.iter().any(|arg| arg == navigation::WEATHER_ARG);
+        if weather {
+            app.state::<navigation::Navigation>().request_weather();
+        }
+        let linked = mascot_gallery::linked_from(args.iter().cloned());
+        let shows_mascot = linked.is_some();
+        if let Some(id) = linked {
+            app.state::<mascot_gallery::Linked>().set(id);
+        }
+        show_window(app, navigation::display_point(args));
+        if shows_mascot {
+            let _ = app.emit(mascot_gallery::EVENT, ());
+        }
+        if let Some(section) = search::section_from(args.iter().cloned()) {
+            let _ = app.emit("show-section", section);
+        }
+        if weather {
+            let _ = app.emit(navigation::EVENT, ());
+        }
     }
 }

@@ -13,6 +13,8 @@ use windows::{
 };
 
 pub const DOCK_WINDOW_CLASS: PCWSTR = w!("MuelleWindow");
+pub const START_PANEL_TITLE: PCWSTR = w!("Muelle — Пуск");
+pub const START_PANEL_WINDOW_TITLE: &str = "Muelle — Пуск";
 /// Name of the registered window message meaning "the configuration file changed".
 pub const CONFIG_CHANGED: PCWSTR = w!("Muelle.ConfigChanged");
 /// A direct selection in Settings requests a finite preview after reloading.

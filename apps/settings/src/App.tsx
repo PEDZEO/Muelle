@@ -1112,6 +1112,21 @@ export function App() {
                 </FeatureTiles>
               </Card>
               <Card>
+                <Row label={language === "ru" ? "Стеклянное меню «Пуск»" : "Glass Start menu"}>
+                  <Toggle label={language === "ru" ? "Стеклянное меню «Пуск»" : "Glass Start menu"}
+                    checked={config.startPanel ?? false} onChange={(startPanel) => update({ startPanel })} />
+                </Row>
+                <SubRow open={config.startPanel === true} label={language === "ru" ? "Открывать клавишей Win" : "Open with the Win key"}>
+                  <Toggle label={language === "ru" ? "Открывать клавишей Win" : "Open with the Win key"}
+                    checked={config.startPanelWin ?? false} onChange={(startPanelWin) => update({ startPanelWin })} />
+                </SubRow>
+                <SubRow open={config.startPanel === true} label={language === "ru" ? "Размер иконок меню" : "Start icon size"}>
+                  <Slider label={language === "ru" ? "Размер иконок меню" : "Start icon size"}
+                    min={40} max={72} step={4} value={config.startPanelIconSize ?? 56}
+                    onChange={(startPanelIconSize) => update({ startPanelIconSize })} />
+                </SubRow>
+              </Card>
+              <Card>
                 <Row icon={<SettingIcon name="folder" />} label={t.shortcutsFolder} hint={config.shortcutsFolder ?? t.shortcutsFolderHint}>
                   <button type="button" className="push" onClick={chooseFolder}>
                     {t.shortcutsFolderChoose}

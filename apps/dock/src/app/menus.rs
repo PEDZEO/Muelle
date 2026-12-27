@@ -44,6 +44,9 @@ pub(super) fn run_outside(outside: Outside) {
     };
     match outside {
         Outside::Open(id) => submit(ShellAction::Open { id }),
+        Outside::OpenStart(_)
+            if super::APP.with_borrow(|a| a.as_ref().is_some_and(|s| s.config.start_panel))
+                && crate::start_panel::open().is_ok() => {}
         Outside::OpenStart(Some(anchor)) => launcher::open_start_menu_from(anchor),
         Outside::OpenStart(None) => launcher::open_start_menu(),
         Outside::OpenRun => launcher::open_run(),

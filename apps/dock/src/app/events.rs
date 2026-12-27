@@ -1437,6 +1437,7 @@ pub(super) unsafe extern "system" fn wndproc(
             }
             Ok(())
         }),
+        crate::start_panel::OPEN => super::menus::run_outside(super::Outside::OpenStart(None)),
         APP_BADGES_CHANGED => with_app("insignias de Windows", |app| app.app_badges_changed()),
         QUIET_CHANGED => with_app("no molestar", |app| {
             if let Some(quiet) = &mut app.quiet {

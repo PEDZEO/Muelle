@@ -1167,6 +1167,12 @@ impl App {
         tracker::recover_browser_z_order(&self.windows, foreground);
         self.follow_focus();
         self.update_fullscreen()?;
+        if self.config.start_panel && crate::start_panel::focused() && self.slide.target != 0.0 {
+            self.last_frame = Instant::now();
+            self.slide.target = 0.0;
+            self.place_windows()?;
+            self.render()?;
+        }
         // A maximized app relies on the shell's work area for its title bar.
         if let Some(bar) = &mut self.menubar
             && tracker::screen_rect(foreground).is_some_and(|(_, maximized)| maximized)

@@ -112,6 +112,12 @@ pub(super) fn rects_overlap(a: RECT, b: RECT) -> bool {
 
 impl App {
     pub(super) fn hide_if_unused(&mut self) -> Result<()> {
+        if self.config.start_panel
+            && (crate::start_panel::is_foreground()
+                || crate::start_panel::opening_delay().is_some())
+        {
+            return Ok(());
+        }
         // The other displays' Docks decide alone: what holds this one out
         // (a menu, a drag, the weather) does not hold them.
         self.hide_unused_dock_mirrors();
@@ -724,8 +730,8 @@ impl App {
         // The bar follows what its display shows, not only the window in
         // front: a game or video stays full screen while the user works on
         // another display.
-        let bar_display_fullscreen =
-            bar_fullscreen || tracker::display_is_fullscreen(monitor.screen);
+        let bar_display_fullscreen = (!self.config.start_panel || !crate::start_panel::focused())
+            && (bar_fullscreen || tracker::display_is_fullscreen(monitor.screen));
         self.sync_desktop_corner_state(monitor, !bar_display_fullscreen);
         let mut mirror_fullscreen = self.update_dock_mirrors_fullscreen()?;
         let fullscreen = self.dock_monitor().map_or(bar_fullscreen, |dock| {

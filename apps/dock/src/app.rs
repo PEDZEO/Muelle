@@ -370,6 +370,15 @@ const MERGE_SIDE: f32 = 0.25;
 /// Longest hover label of a group, which lists its apps.
 const GROUP_LABEL_CHARS: usize = 48;
 
+pub(crate) fn start_panel_win_enabled() -> bool {
+    APP.with(|app| {
+        app.try_borrow().ok().is_some_and(|app| {
+            app.as_ref()
+                .is_some_and(|app| app.config.start_panel && app.config.start_panel_win)
+        })
+    })
+}
+
 const START_ID: &str = "muelle:start";
 const WINDOW_ID_PREFIX: &str = "muelle:window:";
 const WINDOW_TITLE_CHARS: usize = 40;

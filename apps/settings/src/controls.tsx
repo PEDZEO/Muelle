@@ -86,7 +86,7 @@ export function Toggle({ checked, label, disabled = false, onChange }: TogglePro
 interface SliderProps {
   value: number;
   min: number;
-  max: number;
+  max: number; step?: number;
   label: string;
   unit?: string;
   disabled?: boolean;
@@ -95,7 +95,7 @@ interface SliderProps {
 
 const SLIDER_TICKS = Array.from({ length: 11 }, (_, index) => index);
 
-export function Slider({ value, min, max, label, unit = "px", disabled, onChange }: SliderProps) {
+export function Slider({ value, min, max, step, label, unit = "px", disabled, onChange }: SliderProps) {
   const span = max - min;
   const ratio = span > 0 ? Math.min(1, Math.max(0, (value - min) / span)) : 0;
   const formatted = unit ? `${value} ${unit}` : String(value);
@@ -116,7 +116,7 @@ export function Slider({ value, min, max, label, unit = "px", disabled, onChange
           type="range"
           aria-label={label}
           min={min}
-          max={max}
+          max={max} step={step}
           value={value}
           aria-valuetext={formatted}
           disabled={disabled}

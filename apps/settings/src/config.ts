@@ -185,6 +185,9 @@ export interface Config {
   iconTileScale?: number;
   dockAutoHideSpeed: DockAutoHideSpeed;
   showStart: boolean;
+  startPanel?: boolean;
+  startPanelWin?: boolean;
+  startPanelIconSize?: number;
   /** A tap of the Windows key opens Start on the display with the pointer. */
   startOnPointerDisplay?: boolean;
   showTrash: boolean;

@@ -294,6 +294,10 @@ impl App {
             && config.mascot_always_visible
             && !(self.config.mascot && self.config.mascot_always_visible);
         self.config = config;
+        crate::start_panel::sync_hook(
+            super::lifecycle::main_window(),
+            self.config.start_panel && self.config.start_panel_win,
+        );
         self.sync_dock_shimmer()?;
         if search_changed {
             crate::search_worker::sync(self.config.search.enabled);
