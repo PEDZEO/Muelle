@@ -156,7 +156,7 @@ impl App {
             } else {
                 ""
             };
-            let visual = if id == START_ID || window_of(id).is_some() {
+            let visual = if id == super::CONTROLS_ID || id == START_ID || window_of(id).is_some() {
                 None
             } else {
                 self.icons.get(id, variant)
@@ -178,7 +178,7 @@ impl App {
                 );
                 continue;
             }
-            if id == START_ID {
+            if id == super::CONTROLS_ID || id == START_ID {
                 // While every icon is on a tile, Start's tile matches their
                 // margin and inner glyph proportion.
                 let (inset, logo_fraction) = if self.config.icon_tiles {
@@ -189,16 +189,29 @@ impl App {
                 } else {
                     (0.08, 0.44)
                 };
-                let icon = match self.config.start_icon {
-                    StartIcon::Tile => self.gfx.start_brush(wanted, inset, logo_fraction),
-                    // With no tile, the logo spans most of the tile's place.
-                    StartIcon::Logo => self
-                        .gfx
-                        .start_logo_brush(wanted, (1.0 - 2.0 * inset) * LOGO_ALONE),
+                let icon = if id == super::CONTROLS_ID {
+                    self.gfx.glass_tile(wanted, true)
+                } else {
+                    match self.config.start_icon {
+                        StartIcon::Tile => self.gfx.start_brush(wanted, inset, logo_fraction),
+                        // With no tile, the logo spans most of the tile's place.
+                        StartIcon::Logo => self
+                            .gfx
+                            .start_logo_brush(wanted, (1.0 - 2.0 * inset) * LOGO_ALONE),
+                    }
                 }
                 .ok();
                 let (label, label_text) = kept.remove(id).unwrap_or_else(|| {
-                    let label_text = text().start.to_owned();
+                    let label_text = if id == super::CONTROLS_ID {
+                        if crate::strings::language() == muelle_config::Language::Ru {
+                            "Центр управления"
+                        } else {
+                            "Control Center"
+                        }
+                    } else {
+                        text().start
+                    }
+                    .to_owned();
                     (
                         self.gfx.label_brush(&label_text, scale, light, edge).ok(),
                         label_text,

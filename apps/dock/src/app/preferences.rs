@@ -381,6 +381,7 @@ impl App {
             crate::claude::sync_settings(self.config.claude_notices());
         }
         let widgets = MenuBarWidgets {
+            control_center: self.config.control_center,
             island_style: self.config.menu_bar_island_style,
             island_hover_expand: self.config.menu_bar_island_hover_expand,
             music_visualizer: self.config.menu_bar_music_visualizer,

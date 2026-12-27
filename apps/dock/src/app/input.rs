@@ -361,6 +361,7 @@ impl App {
                 }
                 None
             }
+            Role::Controls => self.controls_popup(),
             Role::Start => Some(self.open_start(self.start_anchor())),
             Role::Window => window_of(&id).and_then(|hwnd| self.activating(vec![hwnd])),
             Role::PinnedFolder => {

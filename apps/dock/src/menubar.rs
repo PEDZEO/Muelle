@@ -294,6 +294,7 @@ enum Action {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MenuBarWidgets {
+    pub control_center: bool,
     pub island_style: IslandStyle,
     /// Expand the music or AI usage island on hover (`Config::menu_bar_island_hover_expand`).
     pub island_hover_expand: bool,
@@ -343,6 +344,7 @@ pub struct MenuBarWidgets {
 impl Default for MenuBarWidgets {
     fn default() -> Self {
         Self {
+            control_center: false,
             island_style: IslandStyle::Notch,
             island_hover_expand: false,
             music_visualizer: false,
@@ -1235,4 +1237,19 @@ pub enum MirrorEvent {
     FocusLost,
     /// The secondary display's DPI changed; refresh this copy at its new scale.
     DpiChanged,
+}
+
+pub(crate) fn open_controls(anchor: (i32, i32), edge: &str) {
+    let (x, y) = anchor;
+    let opened = std::env::current_exe().and_then(|path| {
+        std::process::Command::new(path.with_file_name("muelle-settings.exe"))
+            .arg("--controls")
+            .arg(x.to_string())
+            .arg(y.to_string())
+            .arg(edge)
+            .spawn()
+    });
+    if opened.is_err() {
+        muelle_shell::launcher::open_quick_settings();
+    }
 }

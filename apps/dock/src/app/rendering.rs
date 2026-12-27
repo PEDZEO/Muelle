@@ -295,6 +295,9 @@ impl App {
         ) {
             entries.insert(at, separator());
         }
+        if self.config.control_center {
+            entries.push(icon(super::CONTROLS_ID, Role::Controls, false));
+        }
         if self.config.show_start {
             entries.insert(0, icon(START_ID, Role::Start, false));
         }

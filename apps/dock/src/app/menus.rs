@@ -44,6 +44,7 @@ pub(super) fn run_outside(outside: Outside) {
     };
     match outside {
         Outside::Open(id) => submit(ShellAction::Open { id }),
+        Outside::Controls(x, y, edge) => crate::menubar::open_controls((x, y), edge),
         Outside::OpenStart(Some(anchor)) => launcher::open_start_menu_from(anchor),
         Outside::OpenStart(None) => launcher::open_start_menu(),
         Outside::OpenRun => launcher::open_run(),
@@ -308,6 +309,18 @@ pub(super) fn run_outside(outside: Outside) {
 }
 
 impl App {
+    pub(super) fn controls_popup(&self) -> Option<Outside> {
+        use muelle_core::frame::DockEdge;
+        let index = self.entries.iter().position(|e| e.role == Role::Controls)?;
+        let p = self.anchor_beside(index)?;
+        let edge = match self.stage.as_ref()?.frame.edge {
+            DockEdge::Bottom => "bottom",
+            DockEdge::Left => "left",
+            DockEdge::Right => "right",
+        };
+        Some(Outside::Controls(p.x, p.y, edge))
+    }
+
     /// What the Start button opens: Launchpad while it takes Start's place,
     /// as the Windows key does then; otherwise Windows' Start, beside the
     /// icon at `anchor` when there is one.
@@ -701,6 +714,7 @@ impl App {
                 }
                 items.push(MenuItem::action(CMD_UNGROUP, t.ungroup));
             }
+            Role::Controls => items.push(MenuItem::action(CMD_OPEN, t.open)),
             Role::Separator => {
                 items.push(MenuItem::action(CMD_REMOVE_SEPARATOR, t.remove_from_dock));
             }
@@ -883,6 +897,7 @@ impl App {
                 self.refresh()?;
                 None
             }
+            CMD_OPEN if role == Role::Controls => self.controls_popup(),
             CMD_OPEN if role == Role::Start => Some(self.open_start(self.start_anchor())),
             CMD_OPEN if role == Role::Window => {
                 window_of(&id).and_then(|hwnd| self.activating(vec![hwnd]))

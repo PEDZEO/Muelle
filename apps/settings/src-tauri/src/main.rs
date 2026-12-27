@@ -7,6 +7,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod controls;
 mod diagnostics;
 mod mascot_gallery;
 mod mascot_maker;
@@ -464,6 +465,20 @@ fn main() {
     let result = tauri::Builder::default()
         // First, so a second launch exits before doing anything else.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            if let Some(point) = controls::anchor(&args) {
+                let edge = point.2.to_owned();
+                let (x, y) = (point.0, point.1);
+                let handle = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let runner = handle.clone();
+                    let _ = runner.run_on_main_thread(move || {
+                        if controls::toggle(&handle, (x, y, &edge)).is_err() {
+                            launcher::open_quick_settings();
+                        }
+                    });
+                });
+                return;
+            }
             let section = search::section_from(args.iter().cloned());
             // The open window checks for updates itself; a background update
             // started meanwhile has nothing to do.
@@ -503,7 +518,9 @@ fn main() {
             if let Some(id) = mascot_gallery::linked_from(env::args()) {
                 app.state::<mascot_gallery::Linked>().set(id);
             }
-            if background {
+            if let Some(point) = controls::anchor(&env::args().collect::<Vec<_>>()) {
+                controls::toggle(app.handle(), point)?;
+            } else if background {
                 tauri::async_runtime::spawn(update_in_background(app.handle().clone()));
             } else {
                 show_window(
@@ -515,6 +532,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_config,
+            controls::control_action,
             log_frontend_error,
             navigation::settings_target,
             default_config,

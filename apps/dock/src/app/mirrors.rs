@@ -729,6 +729,7 @@ impl App {
         };
         Ok(match role {
             Role::App => self.click_app_on(id, Some(screen)),
+            Role::Controls => self.controls_popup(),
             Role::Start => Some(self.open_start(self.mirror_start_anchor(hwnd))),
             Role::Window => window_of(&id).and_then(|w| self.activating(vec![w])),
             Role::Folder | Role::PinnedFolder | Role::Trash => Some(Outside::Open(id)),

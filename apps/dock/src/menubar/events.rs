@@ -500,6 +500,9 @@ impl MenuBar {
             Some(Action::AccessoryIndicator) => {}
             // The dock opens it: it knows the apps that are running.
             Some(Action::SystemMenu) => {}
+            Some(Action::QuickSettings) if self.widgets.control_center => {
+                super::open_controls(anchor, "top")
+            }
             Some(Action::QuickSettings) => launcher::open_quick_settings_from(origin),
             Some(Action::Notifications) => launcher::open_notifications_from(origin),
             Some(Action::Clock) => match &self.clock_target {

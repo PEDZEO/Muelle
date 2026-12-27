@@ -1112,6 +1112,12 @@ export function App() {
                 </FeatureTiles>
               </Card>
               <Card>
+                <Row label={language === "ru" ? "Центр управления" : "Control Center"}>
+                  <Toggle label={language === "ru" ? "Центр управления" : "Control Center"}
+                    checked={config.controlCenter ?? false} onChange={(controlCenter) => update({ controlCenter })} />
+                </Row>
+              </Card>
+              <Card>
                 <Row icon={<SettingIcon name="folder" />} label={t.shortcutsFolder} hint={config.shortcutsFolder ?? t.shortcutsFolderHint}>
                   <button type="button" className="push" onClick={chooseFolder}>
                     {t.shortcutsFolderChoose}

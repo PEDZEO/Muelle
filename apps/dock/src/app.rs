@@ -370,6 +370,8 @@ const MERGE_SIDE: f32 = 0.25;
 /// Longest hover label of a group, which lists its apps.
 const GROUP_LABEL_CHARS: usize = 48;
 
+const CONTROLS_ID: &str = "muelle:controls";
+
 const START_ID: &str = "muelle:start";
 const WINDOW_ID_PREFIX: &str = "muelle:window:";
 const WINDOW_TITLE_CHARS: usize = 40;
@@ -503,6 +505,7 @@ enum Role {
     /// Pinned apps gathered in one icon; a click unfolds them.
     Group,
     /// Opens Start, or Launchpad while it takes Start's place.
+    Controls,
     Start,
     /// A minimized window, shown as a live thumbnail.
     Window,
@@ -529,6 +532,7 @@ fn window_of(id: &str) -> Option<isize> {
 pub(crate) enum Outside {
     Open(String),
     /// Start, beside the dock icon it was opened from when there is one.
+    Controls(i32, i32, &'static str),
     OpenStart(Option<launcher::StartAnchor>),
     OpenRun,
     ShowDesktop,
