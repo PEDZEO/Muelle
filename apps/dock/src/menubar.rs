@@ -264,6 +264,7 @@ pub(crate) mod glyph {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+
 enum Action {
     /// The circle at the left end: the menu like macOS's Apple menu.
     SystemMenu,
@@ -281,6 +282,7 @@ enum Action {
     TaskView,
     Widgets,
     HiddenIcons,
+    HiddenRow(usize),
     TrayIcon(u64),
     InputLanguage,
     Microphone,
@@ -536,6 +538,7 @@ impl Look {
             Some(Island::Music) if self.library_open => self.player_height() + LIBRARY_HEIGHT,
             Some(Island::Music) => self.player_height(),
             Some(Island::Volume) => volume_mixer::VERTICAL_PANEL_HEIGHT,
+            Some(Island::Tray) => 72.0 + 36.0 * self.tray.1.len() as f32,
             Some(Island::Notice) => NOTICE_HEIGHT,
             Some(Island::Usage) => self.usage_content_height(),
             Some(Island::Shelf) => shelf_panel::height(&self.shelf),
@@ -559,6 +562,7 @@ impl Look {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Island {
+    Tray,
     Music,
     Usage,
     /// The volume slider under the speaker icon (issue #55): not opened
@@ -573,7 +577,7 @@ pub(crate) enum Island {
 impl Island {
     /// Whether it hangs under an icon of the bar rather than the island.
     fn hangs_from_icon(self) -> bool {
-        self == Island::Volume
+        matches!(self, Island::Volume | Island::Tray)
     }
 }
 
@@ -1012,6 +1016,9 @@ pub struct MenuBar {
     tray: Option<tray::Watch>,
     tray_registry: Option<RegistryWatch>,
     /// Clickable spans, in window pixels.
+    hot_visuals: Vec<(Action, ShapeVisual)>,
+    hot_item: Option<Action>,
+
     zones: Vec<(f32, f32, Action)>,
     visible: bool,
     /// Whether the bar hides now, until the pointer reaches the top edge:
@@ -1235,4 +1242,79 @@ pub enum MirrorEvent {
     FocusLost,
     /// The secondary display's DPI changed; refresh this copy at its new scale.
     DpiChanged,
+}
+
+fn tray_row_edge(index: usize, scale: f32) -> f32 {
+    ((40.0 + index as f32 * 36.0) * scale).round()
+}
+fn tray_row_at(y: f32, scale: f32, count: usize) -> Option<usize> {
+    (0..count).find(|&i| y >= tray_row_edge(i, scale) && y < tray_row_edge(i + 1, scale))
+}
+
+use windows::Win32::UI::Input::KeyboardAndMouse::{TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent};
+impl MenuBar {
+    fn highlight_status(&mut self, next: Option<Action>) -> Result<()> {
+        if self.hot_item == next {
+            return Ok(());
+        }
+        if next.is_some() && self.hot_item.is_none() {
+            let mut track = TRACKMOUSEEVENT {
+                cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
+                dwFlags: TME_LEAVE,
+                hwndTrack: self.hwnd,
+                dwHoverTime: 0,
+            };
+            // SAFETY: hwndTrack is the live bar receiving this pointer message.
+            unsafe { TrackMouseEvent(&mut track)? };
+        }
+        for (action, visual) in &self.hot_visuals {
+            if Some(*action) == next || Some(*action) == self.hot_item {
+                visual.SetOpacity(if Some(*action) == next { 1.0 } else { 0.0 })?;
+            }
+        }
+        self.hot_item = next;
+        Ok(())
+    }
+
+    fn update_highlight(&mut self, x: f32, y: f32) -> Result<()> {
+        let next = self
+            .zones
+            .iter()
+            .find(|(l, r, _)| {
+                x >= *l && x < *r && y >= 0.0 && y < (self.bounds.bottom - self.bounds.top) as f32
+            })
+            .map(|z| z.2);
+        let next = next.or_else(|| self.hidden_at(x, y).map(Action::HiddenRow));
+        self.highlight_status(next)
+    }
+    fn hidden_at(&self, x: f32, y: f32) -> Option<usize> {
+        if self.panel != Some(Island::Tray)
+            || x < self.panel_span.left
+            || x >= self.panel_span.right
+        {
+            return None;
+        }
+        let look = self.look.as_ref()?;
+        let local =
+            y - (self.bounds.bottom - self.bounds.top) as f32 - (PANEL_GAP * look.scale).round();
+        tray_row_at(local, look.scale, look.tray.1.len())
+    }
+    fn hidden_anchor(&self) -> (i32, i32) {
+        self.zones
+            .iter()
+            .find(|z| z.2 == Action::HiddenIcons)
+            .map_or((self.bounds.left, self.bounds.bottom), |z| {
+                (
+                    self.bounds.left + ((z.0 + z.1) / 2.0) as i32,
+                    self.bounds.bottom,
+                )
+            })
+    }
+    fn invoke_row(&self, index: usize, context: bool) {
+        if let Some(row) = self.look.as_ref().and_then(|l| l.tray.1.get(index))
+            && let Some(watch) = &self.tray
+        {
+            watch.invoke_hidden(row.name.clone(), context, self.hidden_anchor());
+        }
+    }
 }

@@ -220,6 +220,30 @@ impl MenuBar {
         };
 
         self.zones.clear();
+        self.hot_visuals.clear();
+        let tint = |a| {
+            if look.light {
+                rgba(19, 38, 61, a)
+            } else {
+                rgba(218, 233, 255, a)
+            }
+        };
+        let backdrop = c.CreateContainerVisual()?;
+        backdrop.SetSize(Vector2::new(width, height))?;
+        layers.InsertAtTop(&backdrop)?;
+        let bands = backdrop.Children()?;
+        add_rounded_box(
+            c,
+            &bands,
+            0.0,
+            height - 1.0,
+            width,
+            1.0,
+            0.0,
+            tint(28),
+            None,
+        )?;
+
         let mut left_end = px(if look.widgets.circle {
             ICON_MARGIN
         } else {
@@ -466,6 +490,13 @@ impl MenuBar {
         if status.buttons.widgets {
             items.push((symbol(&[(glyph::WIDGETS, 1.0)])?, Action::Widgets));
         }
+
+        let cluster = |action: Action| match action {
+            Action::Clock | Action::Notifications => 0,
+            Action::TrayIcon(_) | Action::HiddenIcons => 2,
+            _ => 1,
+        };
+        let mut group_right = right;
         let mut speaker = None;
         for (index, (item, action)) in items.iter().enumerate() {
             let zone_right = right;
@@ -475,11 +506,46 @@ impl MenuBar {
                 .find(|(item_index, _)| *item_index == index)
             {
                 right -= label.width;
-                place(&layers, label, right, 0.0)?;
-                right -= (6.0 * size).round();
+                place(&layers, label, right, 0.)?;
+                right -= px(6.0);
             }
             let left = right - item.width;
-            place(&layers, item, left, 0.0)?;
+            let end_group = items
+                .get(index + 1)
+                .is_none_or(|(_, next)| cluster(*next) != cluster(*action));
+            if end_group {
+                add_rounded_box(
+                    c,
+                    &bands,
+                    left - px(9.0),
+                    px(3.0),
+                    group_right - left + px(18.0),
+                    height - 2.0 * px(3.0),
+                    px(10.0),
+                    tint(if cluster(*action) == 2 { 20 } else { 15 }),
+                    Some(tint(22)),
+                )?;
+            }
+            if *action != Action::AccessoryIndicator {
+                let (visual, _) = retained_rounded_box(
+                    c,
+                    &layers,
+                    left - px(7.0),
+                    px(5.0),
+                    zone_right - left + px(14.0),
+                    height - 2.0 * px(5.0),
+                    px(7.0),
+                    tint(38),
+                    None,
+                )?;
+                visual.SetOpacity(if self.hot_item == Some(*action) {
+                    1.0
+                } else {
+                    0.0
+                })?;
+                self.hot_visuals.push((*action, visual));
+            }
+            place(&layers, item, left, 0.)?;
             if *action == Action::Sound {
                 speaker = Some((left, left + item.width));
             }
@@ -488,9 +554,11 @@ impl MenuBar {
             if *action != Action::AccessoryIndicator {
                 self.zones.push((left - reach, zone_right + reach, *action));
             }
-            right = left - gap;
+            right = left - if end_group { px(26.0) } else { gap };
+            if end_group {
+                group_right = right;
+            }
         }
-
         // From the screen's edge, as macOS's Apple menu, so a flick of the
         // pointer into the corner finds it.
         if let Some(end) = icon_end.filter(|_| look.widgets.circle_menu) {
@@ -729,7 +797,155 @@ impl MenuBar {
         }
         // While the slider is open, a click on the speaker reaches the bar
         // (to close it) instead of dismissing it first from the hook.
-        let (speaker_left, speaker_right) = icon_zone.unwrap_or_default();
+        let (mut speaker_left, mut speaker_right) = icon_zone.unwrap_or_default();
+        use super::{paint::add_panel_text, tray_row_edge};
+        if look.panel == Some(Island::Tray)
+            && !look.tray.1.is_empty()
+            && let Some(&(l, r, _)) = self.zones.iter().find(|z| z.2 == Action::HiddenIcons)
+        {
+            (speaker_left, speaker_right) = (l, r);
+            let span = panel_span(Span { left: l, right: r }, width, px(252.0));
+            self.panel_span = span;
+            self.icon_row_span = span;
+            let geo = IslandGeometry::new(span, height + px(PANEL_GAP), look);
+            let h = px(look.panel_height());
+            let panel = popup_surface(gfx, look.popup_theme(), &layers, geo, h, px(17.0))?;
+            let ru = look.language == muelle_config::Language::Ru;
+            let title = if ru {
+                "Приложения"
+            } else {
+                "Tray apps"
+            };
+            add_panel_text(
+                gfx,
+                &panel,
+                title,
+                px(17.0),
+                px(11.0),
+                scale,
+                14.0,
+                true,
+                ink,
+                1.0,
+            )?;
+            let count = look.tray.1.len().to_string();
+            let badge = gfx.text_brush_sized(&count, scale, 11.0, true, ink)?;
+            let center = geo.width - px(26.0);
+            add_rounded_box(
+                c,
+                &panel,
+                center - px(12.0),
+                px(10.0),
+                px(24.0),
+                px(19.0),
+                px(9.0),
+                tint(26),
+                None,
+            )?;
+            add_visual(
+                c,
+                &panel,
+                &badge.brush.cast()?,
+                center - badge.width / 2.0,
+                px(19.5) - badge.height / 2.0,
+                badge.width,
+                badge.height,
+            )?;
+            for (i, row) in look.tray.1.iter().enumerate() {
+                let top = tray_row_edge(i, scale);
+                let cy = top + px(18.0);
+                let (v, _) = retained_rounded_box(
+                    c,
+                    &panel,
+                    px(7.0),
+                    top + px(1.0),
+                    geo.width - px(14.0),
+                    px(34.0),
+                    px(9.0),
+                    tint(32),
+                    None,
+                )?;
+                v.SetOpacity(if self.hot_item == Some(Action::HiddenRow(i)) {
+                    1.0
+                } else {
+                    0.0
+                })?;
+                self.hot_visuals.push((Action::HiddenRow(i), v));
+                let side = px(18.0);
+                if let Some(img) = &row.image {
+                    let b = gfx.icon_brush(img, side as u32)?;
+                    add_visual(c, &panel, &b.cast()?, px(18.0), cy - side / 2.0, side, side)?;
+                } else {
+                    let ch = row.label().chars().next().unwrap_or('•').to_string();
+                    add_rounded_box(
+                        c,
+                        &panel,
+                        px(17.0),
+                        cy - px(10.0),
+                        px(20.0),
+                        px(20.0),
+                        px(6.0),
+                        tint(32),
+                        None,
+                    )?;
+                    let b = gfx.text_brush_sized(&ch, scale, 11.0, true, ink)?;
+                    add_visual(
+                        c,
+                        &panel,
+                        &b.brush.cast()?,
+                        px(27.0) - b.width / 2.0,
+                        cy - b.height / 2.0,
+                        b.width,
+                        b.height,
+                    )?;
+                }
+                let label = gfx.text_brush_fitted(
+                    row.label(),
+                    scale,
+                    13.0,
+                    false,
+                    ink,
+                    (geo.width - px(66.0)).max(1.0),
+                )?;
+                add_visual(
+                    c,
+                    &panel,
+                    &label.brush.cast()?,
+                    px(49.0),
+                    cy - label.height / 2.0,
+                    label.width,
+                    label.height,
+                )?;
+            }
+            add_rounded_box(
+                c,
+                &panel,
+                px(16.0),
+                h - px(30.0),
+                geo.width - px(32.0),
+                1.0,
+                0.0,
+                tint(28),
+                None,
+            )?;
+            add_panel_text(
+                gfx,
+                &panel,
+                if ru {
+                    "Правый клик — меню приложения"
+                } else {
+                    "Right-click for app options"
+                },
+                px(17.0),
+                h - px(23.0),
+                scale,
+                11.0,
+                false,
+                ink,
+                0.7,
+            )?;
+        }
+
         if let Some(drag) = self.volume_drag {
             let new_span = self.island_hits.iter().find_map(|hit| match hit.action {
                 IslandAction::Volume(span) => Some(span),
@@ -1102,7 +1318,7 @@ impl MenuBar {
                         }
                     }
                 }
-                Island::Volume | Island::Notice | Island::Shelf => {}
+                Island::Volume | Island::Tray | Island::Notice | Island::Shelf => {}
                 Island::Usage => {
                     let anchors = match style {
                         _ if groups.is_some() => draw_groups(
@@ -1137,7 +1353,9 @@ impl MenuBar {
             let (left, right) = match kind {
                 Island::Music => (span.left, divider.unwrap_or(span.right)),
                 Island::Usage => (divider.unwrap_or(span.left), span.right),
-                Island::Volume | Island::Notice | Island::Shelf => (span.left, span.right),
+                Island::Volume | Island::Tray | Island::Notice | Island::Shelf => {
+                    (span.left, span.right)
+                }
             };
             self.island_hits.push(IslandHit {
                 bounds: (left, 0.0, right, bar_height),
@@ -1150,7 +1368,7 @@ impl MenuBar {
             let desired = px(match kind {
                 Island::Music if card => PLAYER_CARD_WIDTH,
                 Island::Music => 360.0,
-                Island::Usage | Island::Volume | Island::Notice | Island::Shelf => {
+                Island::Usage | Island::Volume | Island::Tray | Island::Notice | Island::Shelf => {
                     ISLAND_EXPANDED_WIDTH
                 }
             });
@@ -1204,7 +1422,7 @@ impl MenuBar {
                     Island::Usage => {
                         self.draw_usage_panel(gfx, &content, geometry, height, look, &providers)?
                     }
-                    Island::Volume | Island::Notice | Island::Shelf => {}
+                    Island::Volume | Island::Tray | Island::Notice | Island::Shelf => {}
                 }
                 layers.InsertAtTop(&panel_group)?;
                 self.animate_merged(gfx, look, &group, &clip, closed)?;
@@ -1304,7 +1522,7 @@ impl MenuBar {
                 Island::Usage => {
                     self.draw_usage_panel(gfx, &content, geometry, height, look, &providers)?
                 }
-                Island::Volume | Island::Notice | Island::Shelf => {}
+                Island::Volume | Island::Tray | Island::Notice | Island::Shelf => {}
             }
             layers.InsertAtTop(&panel_group)?;
             let prev_panel = self.look.as_ref().and_then(|prev| prev.panel);

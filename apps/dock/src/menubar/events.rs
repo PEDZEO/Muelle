@@ -263,6 +263,20 @@ impl MenuBar {
     }
 
     pub fn tray_context(&self, x: f32, y: f32) {
+        if let Some(i) = self.hidden_at(x, y) {
+            self.invoke_row(i, true);
+            // SAFETY: Asynchronous close on our own bar, outside this app borrow.
+            unsafe {
+                use super::DISMISS_ISLAND;
+                use windows::Win32::{
+                    Foundation::{LPARAM, WPARAM},
+                    UI::WindowsAndMessaging::PostMessageW,
+                };
+                let _ = PostMessageW(Some(self.hwnd), DISMISS_ISLAND, WPARAM(0), LPARAM(0));
+            }
+            return;
+        }
+
         match self.tray_action_at(x, y) {
             Some(Action::TrayIcon(id)) => {
                 if let Some(tray) = &self.tray {
@@ -285,6 +299,10 @@ impl MenuBar {
     }
 
     pub fn click(&mut self, gfx: &Gfx, x: f32, y: f32) -> Result<()> {
+        if let Some(i) = self.hidden_at(x, y) {
+            self.invoke_row(i, false);
+            return self.dismiss_island(gfx);
+        }
         self.cancel_island_hover();
         self.cancel_panel_close();
         self.shelf_press = None;
@@ -532,7 +550,30 @@ impl MenuBar {
             Some(Action::SystemMonitor) => {
                 let _ = launcher::open_from("taskmgr.exe", origin);
             }
-            Some(Action::HiddenIcons) => launcher::toggle_hidden_icons(anchor),
+            Some(Action::HiddenRow(_)) => {}
+            Some(Action::HiddenIcons) => {
+                if icon_panel_was_open != Some(Island::Tray) {
+                    if launcher::hidden_icons_open() {
+                        launcher::close_hidden_icons();
+                        return Ok(());
+                    }
+                    if let Some(t) = &self.tray {
+                        t.refresh();
+                    }
+                    if self.tray.is_some()
+                        && self.look.as_ref().is_some_and(|l| {
+                            !l.tray.1.is_empty()
+                                && ((118.0 + 36.0 * l.tray.1.len() as f32) * l.scale)
+                                    < (l.screen.bottom - l.screen.top) as f32
+                        })
+                    {
+                        self.panel = Some(Island::Tray);
+                        return self.refresh(gfx);
+                    }
+                    launcher::toggle_hidden_icons(anchor);
+                }
+            }
+
             // Opened outside the app borrow.
             Some(Action::InputLanguage | Action::Quote) => {}
             // Windows' own pages list which apps use each device.

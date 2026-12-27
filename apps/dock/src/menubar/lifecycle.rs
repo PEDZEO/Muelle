@@ -166,6 +166,9 @@ impl MenuBar {
             window_source: 0,
             window_color: None,
             look: None,
+            hot_visuals: Vec::new(),
+            hot_item: None,
+
             zones: Vec::new(),
             visible: true,
             auto_hide,

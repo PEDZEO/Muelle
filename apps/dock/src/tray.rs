@@ -5,8 +5,8 @@
 mod fixture;
 #[path = "tray/native.rs"]
 mod native;
-#[path = "tray/order.rs"]
 pub mod order;
+
 #[path = "tray/registry.rs"]
 mod registry;
 pub fn registry_path() -> windows::core::PCWSTR {
@@ -15,7 +15,7 @@ pub fn registry_path() -> windows::core::PCWSTR {
 
 use muelle_shell::icons::IconImage;
 use std::{
-    collections::HashMap,
+    path::Path,
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, AtomicIsize, Ordering},
@@ -24,9 +24,9 @@ use std::{
     time::{Duration, Instant},
 };
 use windows::Win32::{
-    Foundation::{HWND, LPARAM, WPARAM},
+    Foundation::{HWND, LPARAM, RECT, WPARAM},
     System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize},
-    UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow, PostMessageW},
+    UI::WindowsAndMessaging::PostMessageW,
 };
 
 #[derive(Clone)]
@@ -37,7 +37,96 @@ pub struct Icon {
     png: Arc<[u8]>,
 }
 #[derive(Clone, Default)]
-pub struct Snapshot(Arc<Vec<Icon>>);
+pub struct Snapshot(Arc<Vec<Icon>>, pub Arc<Vec<Hidden>>);
+pub struct Hidden {
+    pub name: String,
+    pub image: Option<IconImage>,
+    source: Option<u64>,
+}
+impl Hidden {
+    pub fn label(&self) -> &str {
+        let line = self.name.trim().lines().next().unwrap_or_default();
+        if line.starts_with("Безопасность Windows") {
+            "Безопасность"
+        } else if line.eq_ignore_ascii_case("fifine Genie") {
+            "FIFINE Genie"
+        } else if line == "Настройки NVIDIA" {
+            "NVIDIA"
+        } else {
+            line
+        }
+    }
+}
+fn hidden_rows(
+    buttons: &[native::Button],
+    records: &[registry::Record],
+    locations: &[(u64, RECT)],
+) -> Vec<Hidden> {
+    // Descriptions only choose artwork. Actions always target a unique,
+    // freshly resolved accessible button, never an executable or a guessed id.
+    let sources: Vec<_> = records
+        .iter()
+        .filter(|r| locations.iter().any(|(id, _)| *id == r.id))
+        .map(|r| {
+            let exe = r
+                .executable
+                .as_ref()
+                .and_then(|p| p.file_stem())
+                .unwrap_or_default()
+                .to_string_lossy()
+                .to_lowercase();
+            (r.id, exe, registry::tooltip(r.id).unwrap_or_default())
+        })
+        .collect();
+    buttons
+        .iter()
+        .map(|b| {
+            let name = b.name.trim();
+            let source = sources
+                .iter()
+                .find(|(_, exe, tip)| {
+                    !name.is_empty()
+                        && (tip.trim() == name
+                            || exe.eq_ignore_ascii_case(name)
+                            || (exe == "securityhealthsystray"
+                                && (name.starts_with("Безопасность Windows")
+                                    || name.starts_with("Windows Security")))
+                            || (exe.contains("nvcontainer") && name.contains("NVIDIA")))
+                })
+                .map(|s| s.0)
+                .or_else(|| {
+                    // NVDisplay.Container may run in a different session.
+                    // Only use its cached artwork when Explorer has a live
+                    // NVIDIA button. Never use a cached path for activation.
+                    if !matches!(name, "Настройки NVIDIA" | "NVIDIA Settings") {
+                        return None;
+                    }
+                    records
+                        .iter()
+                        .find(|r| {
+                            r.executable
+                                .as_ref()
+                                .and_then(|path| path.file_stem())
+                                .is_some_and(|stem| {
+                                    matches!(
+                                        stem.to_string_lossy().to_lowercase().as_str(),
+                                        "nvcontainer" | "nvdisplay.container"
+                                    )
+                                })
+                                && registry::tooltip(r.id).as_deref() == Some(name)
+                        })
+                        .map(|r| r.id)
+                });
+            Hidden {
+                name: b.name.clone(),
+                image: source
+                    .and_then(registry::snapshot)
+                    .and_then(|bytes| decode(&bytes)),
+                source,
+            }
+        })
+        .collect()
+}
 impl Snapshot {
     pub fn icons(&self) -> &[Icon] {
         &self.0
@@ -46,17 +135,98 @@ impl Snapshot {
 impl PartialEq for Snapshot {
     fn eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
-            || (self.0.len() == other.0.len()
-                && self.0.iter().zip(other.0.iter()).all(|(a, b)| {
-                    a.id == b.id && a.name == b.name && Arc::ptr_eq(&a.image, &b.image)
-                }))
+            || (self.0.is_empty() && other.0.is_empty() && self.1.is_empty() && other.1.is_empty())
     }
 }
 
 enum Command {
     Refresh,
     Invoke(u64, bool),
+    Hidden(String, bool, (i32, i32)),
 }
+
+fn live_locations(records: &[registry::Record]) -> Vec<(u64, RECT)> {
+    let owners = registry::owners(records);
+    records
+        .iter()
+        .filter_map(|record| registry::location(record, &owners).map(|rect| (record.id, rect)))
+        .collect()
+}
+
+fn unique_button<'a>(
+    id: u64,
+    buttons: &'a [native::Button],
+    locations: &[(u64, RECT)],
+) -> Option<(&'a native::Button, RECT)> {
+    let (_, rect) = locations.iter().find(|(candidate, _)| *candidate == id)?;
+    let mut matches = buttons
+        .iter()
+        .filter(|button| native::contains(button.rect, *rect));
+    let button = matches.next()?;
+    // A live button and a current registry location must agree one to one.
+    if matches.next().is_some()
+        || locations
+            .iter()
+            .filter(|(_, other)| native::contains(button.rect, *other))
+            .take(2)
+            .count()
+            != 1
+    {
+        return None;
+    }
+    Some((button, *rect))
+}
+
+/// Activates an app's own live tray button when a verified running window
+/// cannot reveal itself through ordinary activation. Call only from a shell
+/// helper: Explorer interactions run on a private MTA and may take time.
+pub fn activate_executable(path: &Path) -> bool {
+    if !path.is_absolute() {
+        return false;
+    }
+    let path = path.to_path_buf();
+    std::thread::Builder::new()
+        .name("tray-activate".into())
+        .spawn(move || {
+            struct Apartment;
+            impl Drop for Apartment {
+                fn drop(&mut self) {
+                    // SAFETY: This thread performed the matching initialization.
+                    unsafe { CoUninitialize() };
+                }
+            }
+
+            // SAFETY: This fresh thread owns every UIA interface it creates.
+            unsafe { CoInitializeEx(None, COINIT_MULTITHREADED).ok() }.ok()?;
+            let _apartment = Apartment;
+            let records = registry::records();
+            let mut candidates = records
+                .iter()
+                .filter(|record| {
+                    record
+                        .executable
+                        .as_deref()
+                        .is_some_and(|record_path| registry::same_executable(record_path, &path))
+                })
+                .peekable();
+            candidates.peek()?;
+            let locations = live_locations(&records);
+            let mut client = native::Client::new(None).ok()?;
+            let buttons = client.buttons().ok()?;
+            let mut matched =
+                candidates.filter_map(|record| unique_button(record.id, &buttons, &locations));
+            let (button, _) = matched.next()?;
+            if matched.next().is_some() {
+                return None;
+            }
+            native::Client::invoke(button, false).ok()
+        })
+        .ok()
+        .and_then(|worker| worker.join().ok())
+        .flatten()
+        .is_some()
+}
+
 #[derive(Clone)]
 struct Signal {
     sender: SyncSender<Command>,
@@ -91,7 +261,6 @@ impl Watch {
             pending: Arc::new(AtomicBool::new(false)),
         };
         let events = signal.clone();
-        let requeue = signal.clone();
         let pending = signal.pending.clone();
         std::thread::Builder::new()
             .name("tray-icons".into())
@@ -101,8 +270,7 @@ impl Watch {
                 if unsafe { CoInitializeEx(None, COINIT_MULTITHREADED).ok() }.is_err() {
                     return;
                 }
-                if let Ok(mut client) = native::Client::new(events) {
-                    let mut live_buttons: HashMap<u64, native::Button> = HashMap::new();
+                if let Ok(mut client) = native::Client::new(Some(events)) {
                     let mut last_scan = Instant::now() - Duration::from_secs(1);
                     let mut retry = None;
                     while !stop.load(Ordering::Acquire) {
@@ -121,7 +289,6 @@ impl Watch {
                             break;
                         }
                         // Coalesce provider bursts without delaying user actions.
-                        let mut deferred_refresh = false;
                         if matches!(command, Command::Refresh) {
                             let wait =
                                 Duration::from_millis(250).saturating_sub(last_scan.elapsed());
@@ -130,9 +297,8 @@ impl Watch {
                                 match receiver
                                     .recv_timeout(until.saturating_duration_since(Instant::now()))
                                 {
-                                    Ok(next @ Command::Invoke(_, _)) => {
+                                    Ok(next @ (Command::Invoke(_, _) | Command::Hidden(..))) => {
                                         command = next;
-                                        deferred_refresh = true;
                                         break;
                                     }
                                     Ok(Command::Refresh) => {}
@@ -144,22 +310,18 @@ impl Watch {
                         if stop.load(Ordering::Acquire) {
                             break;
                         }
-                        // Fast path: invoke the live bound button immediately without
-                        // paying for a full registry + EnumWindows + UIA rescan while
-                        // the user's click foreground right is still active (#239).
-                        if let Command::Invoke(id, context) = command
-                            && let Some(button) = live_buttons.get(&id)
-                        {
-                            if native::Client::invoke(button, context).is_ok() {
-                                if deferred_refresh {
-                                    requeue.refresh();
-                                }
-                                continue;
+                        if let Command::Hidden(ref name, context, anchor) = command {
+                            let buttons = client.overflow();
+                            let mut matched = buttons.iter().filter(|b| b.name == *name);
+                            if !matched.next().is_some_and(|b| {
+                                matched.next().is_none()
+                                    && native::Client::invoke(b, context).is_ok()
+                            }) {
+                                muelle_shell::launcher::toggle_hidden_icons(anchor);
                             }
-                            live_buttons.remove(&id);
+                            continue;
                         }
                         let records = registry::records();
-                        let owners = registry::owners(&records);
                         let buttons = if records.is_empty() {
                             Vec::new()
                         } else {
@@ -175,36 +337,15 @@ impl Watch {
                             None
                         };
                         let old = output.lock().map(|s| s.clone()).unwrap_or_default();
-                        let locations: Vec<_> = records
-                            .iter()
-                            .filter_map(|r| registry::location(r, &owners).map(|rect| (r.id, rect)))
-                            .collect();
-                        let mut next_buttons = HashMap::new();
+                        let locations = live_locations(&records);
+                        let hidden = hidden_rows(&client.overflow(), &records, &locations);
                         let mut icons = Vec::new();
                         for record in records {
-                            let Some((_, rect)) = locations.iter().find(|(id, _)| *id == record.id)
+                            let Some((button, rect)) =
+                                unique_button(record.id, &buttons, &locations)
                             else {
                                 continue;
                             };
-                            let mut matches =
-                                buttons.iter().filter(|b| native::contains(b.rect, *rect));
-                            let Some(button) = matches.next() else {
-                                continue;
-                            };
-                            if matches.next().is_some() {
-                                continue;
-                            }
-                            // Never paint two cached records for one live button or
-                            // guess which app to activate when identities disagree.
-                            if locations
-                                .iter()
-                                .filter(|(_, r)| native::contains(button.rect, *r))
-                                .count()
-                                != 1
-                            {
-                                continue;
-                            }
-                            next_buttons.insert(record.id, button.clone());
                             if let Command::Invoke(id, context) = command
                                 && id == record.id
                                 && let Err(error) = native::Client::invoke(button, context)
@@ -242,16 +383,20 @@ impl Watch {
                                 },
                             ));
                         }
-                        live_buttons = next_buttons;
                         icons.sort_by_key(|(left, _)| *left);
                         let icons: Vec<_> = icons.into_iter().map(|(_, i)| i).collect();
-                        let changed = icons.len() != old.icons().len()
+                        let changed = hidden.len() != old.1.len()
+                            || hidden
+                                .iter()
+                                .zip(old.1.iter())
+                                .any(|(a, b)| a.name != b.name || a.source != b.source)
+                            || icons.len() != old.icons().len()
                             || icons.iter().zip(old.icons()).any(|(a, b)| {
                                 a.id != b.id || a.name != b.name || !Arc::ptr_eq(&a.image, &b.image)
                             });
                         if changed {
                             if let Ok(mut state) = output.lock() {
-                                *state = Snapshot(Arc::new(icons));
+                                *state = Snapshot(Arc::new(icons), Arc::new(hidden));
                             }
                             let hwnd = window.load(Ordering::Acquire);
                             if hwnd != 0 {
@@ -292,14 +437,13 @@ impl Watch {
     pub fn refresh(&self) {
         self.signal.refresh();
     }
+    pub fn invoke_hidden(&self, name: String, context: bool, anchor: (i32, i32)) {
+        let _ = self
+            .signal
+            .sender
+            .try_send(Command::Hidden(name, context, anchor));
+    }
     pub fn invoke(&self, id: u64, context: bool) {
-        // Grant foreground permission synchronously while the click event is
-        // still the system's last input, before dispatching to the UIA worker
-        // thread (#206, #239).
-        // SAFETY: Process-wide foreground handoff with no pointer arguments.
-        unsafe {
-            let _ = AllowSetForegroundWindow(ASFW_ANY);
-        }
         let _ = self.signal.sender.try_send(Command::Invoke(id, context));
     }
 }

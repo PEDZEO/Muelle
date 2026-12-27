@@ -60,7 +60,10 @@ impl Snapshot {
             image: image.clone(),
             png: std::sync::Arc::from([].as_slice()),
         };
-        Self(std::sync::Arc::new(ids.iter().map(icon).collect()))
+        Self(
+            std::sync::Arc::new(ids.iter().map(icon).collect()),
+            Default::default(),
+        )
     }
 
     /// This snapshot in the user's order; itself if that changes nothing.
@@ -76,7 +79,7 @@ impl Snapshot {
         {
             return self;
         }
-        Self(std::sync::Arc::new(icons))
+        Self(std::sync::Arc::new(icons), self.1)
     }
 }
 

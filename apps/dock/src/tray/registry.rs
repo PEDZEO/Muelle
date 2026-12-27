@@ -174,6 +174,13 @@ pub(super) fn records() -> Vec<Record> {
 /// not replace IconSnapshot, so polling or registry events cannot mirror every
 /// speaking/mute/animation state (issue #121).
 pub(super) fn snapshot(id: u64) -> Option<Vec<u8>> {
+    let key = icon_key(id)?;
+    value(key.0, w!("IconSnapshot"), RRF_RT_REG_BINARY, 256 * 1024)
+}
+pub(super) fn tooltip(id: u64) -> Option<String> {
+    text(icon_key(id)?.0, w!("InitialTooltip"))
+}
+fn icon_key(id: u64) -> Option<Key> {
     let path: Vec<_> = format!("Control Panel\\NotifyIconSettings\\{id}\0")
         .encode_utf16()
         .collect();
@@ -191,8 +198,7 @@ pub(super) fn snapshot(id: u64) -> Option<Vec<u8>> {
         .ok()
         .ok()?;
     }
-    let key = Key(key);
-    value(key.0, w!("IconSnapshot"), RRF_RT_REG_BINARY, 256 * 1024)
+    Some(Key(key))
 }
 
 pub(super) fn owners(records: &[Record]) -> HashMap<PathBuf, Vec<isize>> {

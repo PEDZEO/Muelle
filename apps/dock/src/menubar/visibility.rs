@@ -331,6 +331,7 @@ impl MenuBar {
         if self.held.is_some() {
             return Ok(());
         }
+        self.update_highlight(x, (point.y - self.bounds.top) as f32)?;
         let within_bar = point.x >= self.bounds.left
             && point.x < self.bounds.right
             && point.y >= self.bounds.top
@@ -352,6 +353,7 @@ impl MenuBar {
 
     /// Leaving the island sideways still stays inside the full-width bar window.
     pub fn pointer_moved(&mut self, gfx: &Gfx, x: f32, y: f32) -> Result<()> {
+        self.update_highlight(x, y)?;
         if self.drag_shelf_item(x, y, primary_button_pressed())
             || self.drag_tray(x, primary_button_pressed())
         {
@@ -677,6 +679,9 @@ impl MenuBar {
     }
 
     pub fn dismiss_island(&mut self, gfx: &Gfx) -> Result<()> {
+        if matches!(self.hot_item, Some(Action::HiddenRow(_))) {
+            self.highlight_status(None)?;
+        }
         self.cancel_island_hover();
         self.cancel_progress();
         self.release_volume(None)?;

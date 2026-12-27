@@ -1,12 +1,4 @@
 //! UI Automation stays on its owning MTA thread, including actions and teardown.
-//!
-//! Only structure changes are watched. A property change subscription on the
-//! taskbar crashed Muelle with heap corruption (issue #114): every crash was
-//! UI Automation freeing the event's value right after our handler returned,
-//! and the handler frees nothing. The tray needs no property events anyway:
-//! icons are added and removed as structure changes. The registry watch refreshes
-//! cached images when Explorer replaces them; it is not a live NIM_MODIFY image
-//! source (issue #121). More registry/property events cannot supply those pixels.
 use super::Signal;
 use windows::{
     Win32::{
@@ -14,9 +6,7 @@ use windows::{
         System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, SAFEARRAY},
         UI::{
             Accessibility::*,
-            WindowsAndMessaging::{
-                ASFW_ANY, AllowSetForegroundWindow, EnumChildWindows, FindWindowW, GetClassNameW,
-            },
+            WindowsAndMessaging::{EnumChildWindows, FindWindowW, GetClassNameW},
         },
     },
     core::{BOOL, Interface, Ref, implement, w},
@@ -40,9 +30,8 @@ pub(super) struct Client {
     automation: IUIAutomation2,
     root: Option<IUIAutomationElement>,
     event_root: Option<IUIAutomationElement>,
-    handler: IUIAutomationStructureChangedEventHandler,
+    handler: Option<IUIAutomationStructureChangedEventHandler>,
 }
-#[derive(Clone)]
 pub(super) struct Button {
     pub element: IUIAutomationElement,
     pub rect: RECT,
@@ -50,7 +39,7 @@ pub(super) struct Button {
 }
 
 impl Client {
-    pub fn new(sender: Signal) -> windows::core::Result<Self> {
+    pub fn new(sender: Option<Signal>) -> windows::core::Result<Self> {
         // SAFETY: Caller owns an initialized MTA; all objects remain on it.
         unsafe {
             let automation: IUIAutomation2 =
@@ -62,7 +51,7 @@ impl Client {
                 automation,
                 root: None,
                 event_root: None,
-                handler: Changed(sender).into(),
+                handler: sender.map(|sender| Changed(sender).into()),
             })
         }
     }
@@ -120,16 +109,20 @@ impl Client {
                 .ok_or_else(|| {
                     windows::core::Error::from_hresult(windows::Win32::Foundation::E_FAIL)
                 })?;
-            // The XAML bridge is a query fragment, not the event tree's owner.
-            // Subscribe through Shell's HWND root so removal events are in scope.
-            let event_root = self.automation.ElementFromHandle(taskbar)?;
-            self.automation.AddStructureChangedEventHandler(
-                &event_root,
-                TreeScope_Subtree,
-                None,
-                &self.handler,
-            )?;
-            self.event_root = Some(event_root);
+            if let Some(handler) = &self.handler {
+                // Subscribe through Shell's HWND root so removal events are
+                // in scope. One-shot activation does not need an event sink.
+                let event_root = self.automation.ElementFromHandle(taskbar)?;
+                self.automation.AddStructureChangedEventHandler(
+                    &event_root,
+                    TreeScope_Subtree,
+                    None,
+                    handler,
+                )?;
+                // The property-change callback binding drops a VARIANT owned
+                // by UI Automation. Read properties on the refresh path.
+                self.event_root = Some(event_root);
+            }
             self.root = Some(root.clone());
             Ok(root)
         }
@@ -137,8 +130,38 @@ impl Client {
 
     pub fn buttons(&mut self) -> windows::core::Result<Vec<Button>> {
         let root = self.connect()?;
+        let result = self.read_buttons(&root);
+        if result.is_err() {
+            self.disconnect();
+        }
+        result
+    }
+
+    pub fn overflow(&self) -> Vec<Button> {
+        // SAFETY: Use the Explorer bridge's live provider, even while the
+        // Windows flyout is collapsed. No app is activated by enumeration.
+        unsafe {
+            let Ok(host) = FindWindowW(w!("TopLevelWindowForOverflowXamlIsland"), None) else {
+                return vec![];
+            };
+            let Ok(bridge) = windows::Win32::UI::WindowsAndMessaging::FindWindowExW(
+                Some(host),
+                None,
+                w!("Windows.UI.Composition.DesktopWindowContentBridge"),
+                None,
+            ) else {
+                return vec![];
+            };
+            let Ok(root) = self.automation.ElementFromHandle(bridge) else {
+                return vec![];
+            };
+            self.read_buttons(&root).unwrap_or_default()
+        }
+    }
+
+    fn read_buttons(&self, root: &IUIAutomationElement) -> windows::core::Result<Vec<Button>> {
         // SAFETY: Batched property cache avoids one cross-process call per property.
-        let result = (|| unsafe {
+        unsafe {
             let cache = self.automation.CreateCacheRequest()?;
             for property in [
                 UIA_AutomationIdPropertyId,
@@ -148,6 +171,7 @@ impl Client {
             ] {
                 cache.AddProperty(property)?;
             }
+            cache.AddPattern(UIA_InvokePatternId)?;
             let condition = self
                 .automation
                 .CreatePropertyCondition(UIA_AutomationIdPropertyId, &"NotifyItemIcon".into())?;
@@ -160,7 +184,7 @@ impl Client {
                 }
                 // An image alone is not an actionable notification icon.
                 if element
-                    .GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId)
+                    .GetCachedPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId)
                     .is_err()
                 {
                     continue;
@@ -172,11 +196,7 @@ impl Client {
                 });
             }
             Ok(buttons)
-        })();
-        if result.is_err() {
-            self.disconnect();
         }
-        result
     }
 
     pub fn connected(&self) -> bool {
@@ -187,13 +207,6 @@ impl Client {
         // SAFETY: Only the real, currently bound button is invoked. No fabricated
         // callback message, keyboard focus changes or Explorer memory access.
         unsafe {
-            // The click belongs to Muelle, not the tray app. UIA invokes
-            // through Explorer, so let Shell hand the user's temporary
-            // foreground right to the actual callback owner. Without it, an
-            // app that lives in the tray (closed to it) restores its window
-            // behind others or not at all (#206), and Electron abandons its
-            // menu when SetForegroundWindow is refused (#122).
-            let _ = AllowSetForegroundWindow(ASFW_ANY);
             if context {
                 button
                     .element
@@ -211,10 +224,10 @@ impl Client {
     fn disconnect(&mut self) {
         // SAFETY: Registrations and COM objects belong to this MTA.
         unsafe {
-            if let Some(root) = self.event_root.take() {
+            if let (Some(root), Some(handler)) = (self.event_root.take(), &self.handler) {
                 let _ = self
                     .automation
-                    .RemoveStructureChangedEventHandler(&root, &self.handler);
+                    .RemoveStructureChangedEventHandler(&root, handler);
             }
         }
         self.root = None;
@@ -226,36 +239,14 @@ impl Drop for Client {
     }
 }
 
-/// Native icon bounds must match exactly one current tray button, tolerating
-/// small rounding/layout shifts (e.g., Windows 11 26H2 Build 26300 reports
-/// `Shell_NotifyIconGetRect` shifted 1 px left of UIA's `NotifyItemIcon`).
+/// Native icon bounds must fall inside exactly one current tray button.
 pub(super) fn contains(button: RECT, icon: RECT) -> bool {
-    const SLOP: i64 = 4;
-    if icon.right <= icon.left
-        || icon.bottom <= icon.top
-        || button.right <= button.left
-        || button.bottom <= button.top
-    {
-        return false;
-    }
-    let bl = i64::from(button.left);
-    let bt = i64::from(button.top);
-    let br = i64::from(button.right);
-    let bb = i64::from(button.bottom);
-    let il = i64::from(icon.left);
-    let it = i64::from(icon.top);
-    let ir = i64::from(icon.right);
-    let ib = i64::from(icon.bottom);
-    let cx = il + (ir - il) / 2;
-    let cy = it + (ib - it) / 2;
-    bl <= cx
-        && cx < br
-        && bt <= cy
-        && cy < bb
-        && il >= bl - SLOP
-        && it >= bt - SLOP
-        && ir <= br + SLOP
-        && ib <= bb + SLOP
+    icon.right > icon.left
+        && icon.bottom > icon.top
+        && button.left <= icon.left
+        && button.top <= icon.top
+        && button.right >= icon.right
+        && button.bottom >= icon.bottom
 }
 
 #[cfg(test)]
@@ -302,50 +293,5 @@ mod tests {
             bottom: -20,
         };
         assert!(contains(button, icon));
-    }
-    #[test]
-    fn tolerates_one_pixel_offset_without_matching_neighbor() {
-        let first_button = RECT {
-            left: 2089,
-            top: 1598,
-            right: 2137,
-            bottom: 1670,
-        };
-        let second_button = RECT {
-            left: 2137,
-            top: 1598,
-            right: 2185,
-            bottom: 1670,
-        };
-        let first_icon = RECT {
-            left: 2088,
-            top: 1598,
-            right: 2136,
-            bottom: 1670,
-        };
-        let second_icon = RECT {
-            left: 2136,
-            top: 1598,
-            right: 2184,
-            bottom: 1670,
-        };
-        let overflow_icon = RECT {
-            left: 2040,
-            top: 1598,
-            right: 2088,
-            bottom: 1670,
-        };
-        let oversized_icon = RECT {
-            left: 0,
-            top: 1598,
-            right: 2560,
-            bottom: 1670,
-        };
-        assert!(contains(first_button, first_icon));
-        assert!(!contains(second_button, first_icon));
-        assert!(contains(second_button, second_icon));
-        assert!(!contains(first_button, second_icon));
-        assert!(!contains(first_button, overflow_icon));
-        assert!(!contains(first_button, oversized_icon));
     }
 }

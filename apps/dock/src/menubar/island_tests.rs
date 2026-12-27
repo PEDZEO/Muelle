@@ -140,6 +140,100 @@ fn native_tray_icons_build_their_own_click_zones() -> Result<()> {
         assert!(bar.zones.iter().any(|(_, _, a)| *a == Action::HiddenIcons));
         assert!(!bar.visible);
     }
+    if std::env::var_os("MUELLE_TEST_HOVER").is_some() {
+        assert!(!snapshot.1.is_empty());
+        for light in [false, true] {
+            look.light = light;
+            look.panel = None;
+            bar.apply_look(&gfx, look.clone())?;
+            for (left, right, action) in bar.zones.clone() {
+                let x = ((left + right) * 0.5).round();
+                bar.pointer_moved(&gfx, x, 10.)?;
+                let point = POINT {
+                    x: bar.bounds.left + x as i32,
+                    y: bar.bounds.top + 10,
+                };
+                bar.pointer_left_at(&gfx, point)?;
+                assert_eq!(bar.hot_item, Some(action));
+            }
+            look.panel = Some(Island::Tray);
+            bar.apply_look(&gfx, look.clone())?;
+            let x = (bar.panel_span.left + bar.panel_span.right) * 0.5;
+            let rows = snapshot.1.len();
+            println!("light={light}, rows={rows}, controls={}", bar.zones.len());
+            for i in (0..rows).chain((0..rows).rev()) {
+                let y = ((HEIGHT + PANEL_GAP + 58.0 + 36.0 * i as f32) * look.scale).round();
+                let point = POINT {
+                    x: bar.bounds.left + x as i32,
+                    y: bar.bounds.top + y as i32,
+                };
+                bar.pointer_moved(&gfx, x, y)?;
+                for _ in 0..15 {
+                    bar.pointer_left_at(&gfx, point)?;
+                    assert_eq!(
+                        bar.hot_item,
+                        Some(Action::HiddenRow(i)),
+                        "heartbeat cleared row {i}"
+                    );
+                    for (a, v) in &bar.hot_visuals {
+                        let expected = if *a == Action::HiddenRow(i) { 1.0 } else { 0.0 };
+                        assert_eq!(v.Opacity()?, expected);
+                    }
+                }
+            }
+            bar.pointer_left_at(
+                &gfx,
+                POINT {
+                    x: bar.bounds.left + x as i32,
+                    y: bar.bounds.bottom + 1,
+                },
+            )?;
+            assert_eq!(bar.hot_item, None);
+            assert_eq!(bar.panel, Some(Island::Tray));
+            bar.pointer_left_at(
+                &gfx,
+                POINT {
+                    x: bar.bounds.left,
+                    y: bar.bounds.bottom + 120,
+                },
+            )?;
+            assert_eq!(bar.panel, None);
+            assert_eq!(bar.hot_item, None);
+        }
+        look.panel = None;
+    }
+    if std::env::var_os("MUELLE_PREVIEW_TRAY").is_some() {
+        println!("hidden count {}", snapshot.1.len());
+        assert!(!snapshot.1.is_empty());
+        look.light = false;
+        look.language = Language::Ru;
+        bar.apply_look(&gfx, look.clone())?;
+        let arrow = bar.hidden_anchor().0 - bar.bounds.left;
+        bar.click(&gfx, arrow as f32, 10.)?;
+        assert_eq!(bar.panel, Some(Island::Tray));
+        let x = (bar.panel_span.left + bar.panel_span.right) / 2.0;
+        assert!((x - arrow as f32).abs() < 2.);
+        let y = (HEIGHT + PANEL_GAP + 58.) * look.scale;
+        for i in 0..snapshot.1.len() {
+            assert_eq!(bar.hidden_at(x, y + i as f32 * 36. * look.scale), Some(i));
+        }
+        bar.set_visible(true)?;
+        bar.pointer_moved(&gfx, x, y + 36.0 * look.scale)?;
+        let deadline = Instant::now() + Duration::from_millis(2000);
+        while Instant::now() < deadline {
+            use windows::Win32::UI::WindowsAndMessaging::*;
+            let mut msg = MSG::default();
+            unsafe {
+                while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                    let _ = DispatchMessageW(&msg);
+                }
+            }
+            std::thread::sleep(Duration::from_millis(12));
+        }
+        bar.click(&gfx, arrow as f32, 10.)?;
+        assert_eq!(bar.panel, None);
+        bar.set_visible(false)?;
+    }
     Ok(())
 }
 
@@ -2752,4 +2846,21 @@ fn native_quote_keeps_clear_of_the_island_and_the_icons() -> Result<()> {
     bar.apply_look(&gfx, look)?;
     assert!(bar.zones.iter().all(|zone| zone.2 != Action::Quote));
     Ok(())
+}
+
+#[test]
+fn tray_hover_and_click_share_all_row_edges() {
+    for scale in [1.0, 1.125, 1.25, 1.5, 1.75, 2.0] {
+        for rows in [1, 7, 17, 32] {
+            assert_eq!(tray_row_at(tray_row_edge(0, scale) - 1., scale, rows), None);
+            for i in 0..rows {
+                let top = tray_row_edge(i, scale) as i32;
+                let bottom = tray_row_edge(i + 1, scale) as i32;
+                for y in top..bottom {
+                    assert_eq!(tray_row_at(y as f32, scale, rows), Some(i));
+                }
+            }
+            assert_eq!(tray_row_at(tray_row_edge(rows, scale), scale, rows), None);
+        }
+    }
 }
