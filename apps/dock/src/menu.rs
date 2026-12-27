@@ -1328,7 +1328,7 @@ mod tests {
                         assert_eq!(backdrops, usize::from(glass.has_backdrop()));
                         assert_eq!(
                             gradients,
-                            2 * usize::from(
+                            usize::from(
                                 material == Material::LiquidGlass && glass.is_translucent()
                             )
                         );

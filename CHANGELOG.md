@@ -10,6 +10,7 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Liquid Glass keeps the edge reflections without dark bands behind icons.
 - Your own mascot can be made from a logo: write a link in its description and
   Muelle shows that site's logo to the AI. An AI that cannot see the logo asks
   for its picture instead of making one up.
@@ -29,6 +30,7 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- Cristal líquido conserva los reflejos de los bordes sin franjas oscuras tras los iconos.
 - Tu propia mascota puede salir de un logo: escribe un enlace en su descripción
   y Muelle le enseña a la IA el logo de esa web. Si la IA no puede ver el logo,
   pide la imagen en vez de inventarse otra cosa.

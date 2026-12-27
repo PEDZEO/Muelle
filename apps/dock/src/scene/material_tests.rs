@@ -338,10 +338,7 @@ fn glass_materials_build_bounded_backdrop_layers_only_when_windows_allows_them()
                         .collect();
                     assert_eq!(tints.len(), 1, "do not compound translucent tints");
                     assert_eq!(tints[0].Color()?, theme.panel_tint);
-                    assert_eq!(
-                        brushes.len(),
-                        usize::from(backdrop) + 1 + 2 * usize::from(lens)
-                    );
+                    assert_eq!(brushes.len(), usize::from(backdrop) + 1 + usize::from(lens));
                 }
             }
         }
@@ -376,7 +373,16 @@ fn liquid_glass_has_a_quieter_centre_and_readable_panels_in_both_palettes() {
         assert!(!frosted.lens);
 
         let coating = lens_coating_stops(light);
-        assert!(coating.iter().any(|(_, c)| c.A == 0));
+        let (Some(top), Some(bottom)) = (
+            coating.iter().position(|(_, c)| c.A == 0),
+            coating.iter().rposition(|(_, c)| c.A == 0),
+        ) else {
+            panic!("missing clear centre")
+        };
+        assert!(coating[top].0 <= 0.40 && coating[bottom].0 >= 0.85);
+        assert!(coating[top..=bottom].iter().all(|(_, c)| c.A == 0));
+        assert!(coating[..=top].windows(2).all(|p| p[0].1.A >= p[1].1.A));
+        assert!(coating[bottom..].windows(2).all(|p| p[0].1.A <= p[1].1.A));
         assert!(coating[0].1.A > 0 && coating[coating.len() - 1].1.A > 0);
         let bevel = lens_bevel_stops(light);
         assert!(bevel.iter().any(|(_, c)| c.A == 0));

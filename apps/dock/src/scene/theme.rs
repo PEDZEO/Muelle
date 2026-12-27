@@ -27,26 +27,29 @@ pub struct Theme {
 /// behind them cannot be read through their items.
 pub(super) const UNBLURRED_PANEL_ALPHA: u8 = 236;
 
-/// Curved-glass surface optics tuned per palette: a tight upper meniscus
-/// catchlight, a crystal-clear quiet centre, subtle lower curvature depth,
-/// and an opposing bottom internal reflection. Allocated only when a surface
-/// is built; zero screen capture or per-frame shader cost.
-const LENS_COATING_LIGHT: [(f32, Color); 6] = [
+/// Keep the 0.1.54 edge reflections on a single brush. A constant RGB
+/// and a clear middle avoid the light/dark reversals of layered gradients.
+const LENS_COATING_LIGHT: [(f32, Color); 9] = [
     (0.0, rgba(255, 255, 255, 108)),
-    (0.14, rgba(255, 255, 255, 26)),
-    (0.42, rgba(255, 255, 255, 0)),
-    (0.76, rgba(16, 24, 38, 18)),
-    (0.92, rgba(255, 255, 255, 28)),
-    (1.0, rgba(255, 255, 255, 86)),
+    (0.055, rgba(255, 255, 255, 68)),
+    (0.12, rgba(255, 255, 255, 37)),
+    (0.20, rgba(255, 255, 255, 15)),
+    (0.30, rgba(255, 255, 255, 3)),
+    (0.38, rgba(255, 255, 255, 0)),
+    (0.86, rgba(255, 255, 255, 0)),
+    (0.95, rgba(255, 255, 255, 13)),
+    (1.0, rgba(255, 255, 255, 46)),
 ];
-
-const LENS_COATING_DARK: [(f32, Color); 6] = [
+const LENS_COATING_DARK: [(f32, Color); 9] = [
     (0.0, rgba(235, 245, 255, 72)),
-    (0.15, rgba(225, 238, 255, 14)),
-    (0.44, rgba(225, 238, 255, 0)),
-    (0.76, rgba(0, 4, 12, 34)),
-    (0.92, rgba(215, 234, 255, 22)),
-    (1.0, rgba(235, 246, 255, 60)),
+    (0.055, rgba(235, 245, 255, 45)),
+    (0.12, rgba(235, 245, 255, 24)),
+    (0.20, rgba(235, 245, 255, 10)),
+    (0.30, rgba(235, 245, 255, 2)),
+    (0.38, rgba(235, 245, 255, 0)),
+    (0.86, rgba(235, 245, 255, 0)),
+    (0.95, rgba(235, 245, 255, 9)),
+    (1.0, rgba(235, 245, 255, 32)),
 ];
 
 /// Inner refractive bevel drawn just inside the outer specular rim for Liquid

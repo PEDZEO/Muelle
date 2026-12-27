@@ -94,9 +94,9 @@ impl GlassSurface {
         glass.SetClip(&c.CreateGeometricClipWithGeometry(&outline)?)?;
 
         let mut fills = theme.fills_on(gfx, edge)?;
-        if theme.sheen > 0 {
+        if theme.sheen > 0 && !theme.lens {
             let sheen = c.CreateLinearGradientBrush()?;
-            let (start, end) = reflection_axis(if theme.lens { edge } else { DockEdge::Bottom });
+            let (start, end) = (v2(0.0, 0.0), v2(0.0, 1.0));
             sheen.SetStartPoint(start)?;
             sheen.SetEndPoint(end)?;
             let stops = sheen.ColorStops()?;
@@ -104,7 +104,7 @@ impl GlassSurface {
                 0.0,
                 rgba(255, 255, 255, theme.sheen),
             )?)?;
-            let falloff = if theme.lens { 0.12 } else { 0.55 };
+            let falloff = 0.55;
             stops.Append(
                 &c.CreateColorGradientStopWithOffsetAndColor(falloff, rgba(255, 255, 255, 0))?,
             )?;
