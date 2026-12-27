@@ -10,6 +10,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Your own mascot can be made from a logo: write a link in its description and
   Muelle shows that site's logo to the AI. An AI that cannot see the logo asks
   for its picture instead of making one up.
@@ -28,6 +30,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   Muelle starts behind the lock screen as you turn the PC on.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Tu propia mascota puede salir de un logo: escribe un enlace en su descripción
   y Muelle le enseña a la IA el logo de esa web. Si la IA no puede ver el logo,
@@ -50,6 +54,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - The Open and Save dialogs that Windows runs on their own (File Picker UI
   Host) no longer appear in the Dock as an app (#360).
 - With the Christmas theme off, the cold mist stays within the Dock's glass. It
@@ -67,6 +73,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   brings anyone's to your Dock (#359).
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Los diálogos de abrir y guardar que Windows ejecuta por separado (File Picker
   UI Host) ya no aparecen en el Dock como una app (#360).
@@ -89,6 +97,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.53]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - The postcards, and the Dock's media, AI usage and volume panels, no longer
   stay open over other windows when Windows does not give them the keyboard:
@@ -113,6 +123,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   menu opens without them.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Las postales, y los paneles multimedia, de uso de IA y de volumen del Dock,
   ya no se quedan abiertos sobre otras ventanas cuando Windows no les da el
@@ -141,6 +153,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.52]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - An app that stays in the notification area with its window closed, such as
   WeChat or Discord, has End Task in its Dock menu. Thanks to @andy0532
@@ -178,6 +192,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   Windows; signing out is in your user menu.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Una app que sigue en el área de notificación con su ventana cerrada, como
   WeChat o Discord, tiene «Finalizar tarea» en su menú del Dock. Gracias a
@@ -219,6 +235,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.51]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Typing in Start no longer makes Search appear off to one side or in the top
   left corner after Start was opened from the Dock.
@@ -278,6 +296,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   so WeChat no longer asks to sign in again. Thanks to @andy0532 (#328).
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Al escribir en Inicio, la búsqueda ya no aparece desplazada a un lado ni en
   la esquina superior izquierda después de abrir Inicio desde el Dock.
@@ -345,6 +365,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - No more thin line at the top of the screen while a maximized window flies
   into or out of the Dock with the genie effect (#319).
 - A media player for the Dock, for those who hide the menu bar: a card like
@@ -390,6 +412,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   icon you are choosing, without the other one beside it.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Ya no aparece una línea fina arriba de la pantalla mientras una ventana
   maximizada entra o sale del Dock con el efecto genio (#319).
@@ -440,6 +464,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - The mascot has a new act, on the Dock and on its visits to the menu bar:
   it puts on pixel sunglasses, which drop onto its face and catch the light,
   and nods to a beat before taking them off. The girl wears heart-shaped
@@ -477,6 +503,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   dimmed on dark tiles, and the Windows logo on its own.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - La mascota tiene una acción nueva, en el Dock y en sus visitas a la barra
   superior: se pone unas gafas de sol pixeladas, que le caen sobre la cara y
@@ -521,6 +549,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Telegram Desktop and AyuGram open from the Dock again. Muelle started apps
   with their path in lowercase, and apps that tell their running copy by its
   exact path, as Telegram does, took it for another one and failed to start.
@@ -547,6 +577,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   browser or operating system preference.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Telegram Desktop y AyuGram vuelven a abrirse desde el Dock. Muelle abría
   las apps con su ruta en minúsculas, y las apps que reconocen su copia
@@ -579,6 +611,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Turkish is now available in Settings, the Dock, the menu bar, search and
   weather. Automatic selects it when Windows is in Turkish.
 
@@ -604,6 +638,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   to its sound devices and settings (#296).
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - El turco ya está disponible en Ajustes, el Dock, la barra superior, la
   búsqueda y el clima. Automático lo elige cuando Windows está en turco.
@@ -635,6 +671,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Settings → Dock can show File Explorer with macOS's Finder icon, and Start
   as the Windows logo alone, in light greys and with no tile. Windows' own
   pictures stay the default.
@@ -650,6 +688,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   FAQ remains available from the Apps launchpad.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - En Ajustes → Dock se puede mostrar el Explorador de archivos con el icono
   del Finder de macOS, e Inicio como el logo de Windows solo, en grises
@@ -669,6 +709,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.45]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Updating no longer fails with "Failed to kill Muelle" when Settings is
   still running: the installer now closes it itself, right after the dock
@@ -701,6 +743,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   Shelf.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Actualizar ya no falla con «Failed to kill Muelle» cuando Ajustes sigue
   abierto: el instalador ahora lo cierra él mismo, justo después del dock
@@ -737,6 +781,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - The mascot walking on the dock no longer shows up in screenshots and screen
   recordings, where it covered the dock: it stays on screen, and the capture
   shows what is behind it. Under or in the menu bar it is captured as usual.
@@ -764,6 +810,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   timeouts, so signing or verification cannot wait indefinitely.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - La mascota que camina por el dock ya no sale en las capturas ni en las
   grabaciones de pantalla, donde tapaba el dock: sigue en pantalla y la captura
@@ -799,6 +847,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Minimizing a window with the genie effect no longer flashes the desktop on
   most minimizes, also on 120 and 240 Hz displays: everything the window's
   stand-in needs is now ready while the window is still at the front, so it
@@ -820,6 +870,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   background around the hero Dock.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Al minimizar una ventana con el efecto genio, el escritorio ya no parpadea
   en la mayoría de los casos, también en pantallas de 120 y 240 Hz: todo lo
@@ -846,12 +898,16 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Minimizing a window with the genie effect flashes the desktop far less
   often before the animation starts, most of all on 120 and 144 Hz displays:
   the window that stands in for it is now ready before the minimize, so it
   shows in about a third of the time it took.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Al minimizar una ventana con el efecto genio, el escritorio parpadea mucho
   menos antes de que empiece la animación, sobre todo en pantallas de 120 y
@@ -860,12 +916,16 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Input languages and IME modes use a single compact badge (showing the IME
   glyph directly, such as `中` or `A`, or the language code such as `EN`) with
   optically centered text, keeping neighboring menu bar icons in place without
   excess horizontal padding.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - El idioma y el modo de entrada usan un único indicador compacto (mostrando
   directamente el símbolo del IME como `中` o `A`, o el código de idioma como
@@ -874,11 +934,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - In the Hidden Icons flyout, hovering an icon no longer puts its tooltip
   over the icon itself, where it blocked the click: the tooltip now appears
   below the flyout.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - En el panel de iconos ocultos, al pasar el cursor sobre un icono su
   descripción ya no aparece sobre el propio icono, donde bloqueaba el clic:
@@ -887,6 +951,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.41]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Search can be typed in with an input method such as Microsoft Vietnamese
   Telex: the word being composed shows in the search box as it is typed, and
@@ -909,6 +975,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   backdrop (#242).
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Se puede escribir en la búsqueda con un método de entrada como el telex
   vietnamita de Microsoft: la palabra que se compone aparece en el cuadro de
@@ -934,6 +1002,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.40]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - A new install starts with Spotlight only. Updating keeps your chosen style;
   settings saved before there was a choice stay with Spotlight, so the Windows
@@ -969,6 +1039,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   was gone.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Una instalación nueva inicia solo con Spotlight. Al actualizar se conserva el
   estilo elegido; la configuración guardada antes de que hubiera opciones sigue
@@ -1010,6 +1082,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.39]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - The expanded notch keeps its curved top with every theme.
 - An option gives the expanded island the colour of the song's cover, as one
@@ -1082,6 +1156,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   being recorded.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - La muesca expandida conserva su curva superior con cualquier tema.
 - Una opción hace que la isla expandida tome el color de la carátula, como una
@@ -1167,6 +1243,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Right-click the menu bar's speaker to choose where the sound goes and which
   microphone records, as the taskbar's sound flyout did: useful when Windows
   does not switch to headphones by itself.
@@ -1192,6 +1270,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   clip (#202).
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Clic derecho en el altavoz de la barra superior para elegir por dónde sale
   el sonido y qué micrófono graba, como en el panel de sonido de la barra de
@@ -1222,6 +1302,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.37]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - The card player shows a row to switch between sources when more than one
   app is playing.
@@ -1267,6 +1349,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   Claude Code's settings (a backup is kept); turning it off removes them.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - La tarjeta del reproductor muestra una fila para cambiar de fuente cuando
   hay más de una aplicación reproduciendo.
@@ -1321,6 +1405,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Native glass backdrop blur on Windows 10 (version 1903 and later) for the
   dock, menu bar, popups and search window, using Windows' host backdrop
   composition when transparency effects are on and falling back cleanly to
@@ -1353,6 +1439,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   4-bar preview inline beside the toggle with a clearer description.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Cristal translúcido nativo en Windows 10 (versión 1903 y posteriores) para el
   dock, la barra superior, los paneles emergentes y la ventana de búsqueda,
@@ -1392,6 +1480,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Added Korean language support across the Dock, menu bar, weather, search, and
   Settings (#172).
 - New option "Click shows the windows" in Settings → Windows (#173). It is on
@@ -1419,6 +1509,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   operations) from spawning a separate Muelle icon in the Dock (#170).
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Se añadió soporte para el idioma coreano en el Dock, la barra superior, el
   clima, la búsqueda y Ajustes (#172).
@@ -1453,6 +1545,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - New installations show window previews on hover only for apps with multiple
   windows by default. Existing saved choices are preserved.
 - Replaced the Spectrum wallpaper with an autumn lake landscape.
@@ -1471,6 +1565,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   (#165).
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Las instalaciones nuevas muestran por defecto vistas previas al pasar el
   puntero solo en apps con varias ventanas. Se conservan las preferencias guardadas.
@@ -1493,6 +1589,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.33]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Separators can be added among pinned apps to sort them into sections
   (#152): right-click a pinned app or group → Add Separator After. Drag a
@@ -1578,6 +1676,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   on a blue tile.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Se pueden añadir separadores entre las apps fijadas para ordenarlas en
   secciones (#152): clic derecho en una app fijada o un grupo → Añadir
@@ -1665,6 +1765,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - The optional menu bar music visualizer now follows real output levels
   instead of a repeating animation. One shared reader samples at most 20
   times per second and stops when paused, hidden, muted or Windows animations
@@ -1700,6 +1802,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
+
 - El visualizador de música opcional sigue el nivel real de salida, en lugar
   de una animación repetitiva. Un único lector consulta como máximo 20 veces/s
   y se detiene en pausa, oculto, silenciado o sin animaciones de Windows. Lee
@@ -1721,6 +1825,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.31]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - A hidden Dock now comes out while an app asks for attention (a new message,
   for example), so its bounce and badge can be seen, and hides again when the
@@ -1753,6 +1859,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   PRO 1K mouse (3554:F5D5), using read-only link and battery queries.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - El Dock oculto sale mientras una app pide atención (un mensaje nuevo, por
   ejemplo), para que se vean su rebote y su insignia, y vuelve a ocultarse al
@@ -1790,6 +1898,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.30]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - The empty Dock context menu can now open Windows Settings, alongside Task
   Manager and Taskbar settings.
@@ -1898,6 +2008,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   space. With no room it waits hidden, without polling or a running action timer.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - El menú contextual del espacio vacío del Dock ahora puede abrir Ajustes de
   Windows, además del Administrador de tareas y la configuración de la barra
@@ -2018,6 +2130,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - AI usage no longer draws an empty quota ring when no quota is available.
   Claude can fall back to Desktop's local quota history when the account and
   organization match and the observation is at most 20 minutes old. Both sources
@@ -2089,6 +2203,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   absent instead of being estimated. Weather source credits and privacy are updated.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Uso de IA ya no dibuja un anillo de cuota vacío cuando no hay datos.
   Claude puede usar como respaldo el historial local de Desktop si coinciden
@@ -2165,6 +2281,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - The media panel follows the player that most recently starts playback. Paused
   apps do not take over, and header arrows select another player without changing
   playback. Transport and seeking stay scoped to the displayed session.
@@ -2195,6 +2313,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   notes hidden until GitHub confirms publication.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - El panel multimedia sigue al reproductor que empieza a sonar más recientemente.
   Las apps pausadas no lo reemplazan; las flechas de la cabecera permiten elegir
@@ -2228,6 +2348,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.27]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Signing configurations require a shared product version supplied by CI; mismatched
   product/version metadata is rejected before upload. The installer displays a privacy
@@ -2411,6 +2533,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   the Dock no longer redraws the menu bar.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Las configuraciones de firma exigen una versión común enviada por CI y rechazan
   metadatos de producto o versión incorrectos antes de subir archivos. El instalador
@@ -2607,6 +2731,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - The browser-profile shortcut test accepts Windows runners whose temporary
   directory uses an 8.3 alias, without weakening profile identity checks.
 - Accessory battery detection recovers stopped Windows discovery sources separately.
@@ -2637,6 +2763,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   Their originals remain available at the old URLs for earlier app versions.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - La prueba de accesos directos de perfiles funciona si la carpeta temporal del
   runner usa un alias 8.3 de Windows, conservando la comprobación de identidad.
@@ -2671,6 +2799,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Fixed the Dock jumping back to a display it had been brought to after the
   displays changed: with Windows+P switching between "PC screen only" and
   "Extend", or a monitor unplugged or rearranged, a hiding Dock now goes back
@@ -2702,6 +2832,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   is produced. This does not replace Microsoft's review of antivirus detections.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Corregido el Dock que volvía solo a una pantalla a la que se había llevado
   después de cambiar las pantallas: al alternar con Windows+P entre «Solo
@@ -2739,6 +2871,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Liquid Glass replaces Aurora in Appearance for the Dock and menu bar (#67).
   Neutral edge reflections and a brighter rim approximate curved glass with
   static compositor layers, without capture or continuous animation. Frosted
@@ -2763,6 +2897,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   receives; only the reminder adds a timer, once a minute, while it is on.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Liquid Glass sustituye a Aurora en Apariencia para el Dock y la barra (#67).
   Reflejos neutros y un borde más definido aproximan el vidrio curvo mediante
@@ -2791,6 +2927,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.23]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Frosted glass now adapts to Windows' light/dark shell palette, with a lighter
   tint that reveals the backdrop while keeping text panels readable (#60).
@@ -2845,6 +2983,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   without windows.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - El cristal esmerilado sigue el modo claro/oscuro de Windows, con menos tinte
   para dejar ver el fondo y paneles legibles (#60). Los materiales ya no fuerzan
@@ -2905,6 +3045,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Added Simplified Chinese, Hindi, Arabic, Bengali and Portuguese to Settings,
   Dock menus and menu-bar panels. Language now uses a dropdown with native
   language names and an Automatic option that follows Windows. Arabic Settings
@@ -2957,6 +3099,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   and inherited-cloak windows remain excluded. No additional polling.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Añadidos chino simplificado, hindi, árabe, bengalí y portugués en Ajustes,
   menús del Dock y paneles de la barra superior. El idioma se elige en un
@@ -3018,6 +3162,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Removed Muelle's custom notification cards, notification CLI/IPC and banner
   settings. Windows notifications remain managed by Windows; native dock
   attention indicators and bounce are retained.
@@ -3031,6 +3177,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   even when cached light/glass flags are unchanged.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Retirados los banners personalizados, su CLI/IPC y sus ajustes. Windows
   conserva sus notificaciones; permanecen el indicador de atención y el rebote
@@ -3047,6 +3195,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.20]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Energy-saver changes now update the shared transparency state directly from
   Windows power callbacks before redrawing the dock and menu bar, with an
@@ -3066,6 +3216,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   `.exe` targets.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Los cambios del ahorro actualizan el estado de transparencia directamente
   desde Windows antes de redibujar el dock y la barra, con estado inicial y
@@ -3087,6 +3239,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.19]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Added Dock settings for Start, Downloads and Recycle Bin visibility, optional File Explorer
   pinning, three spacing presets with previews, and three auto-hide animation
@@ -3127,6 +3281,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 - Suppressed redundant native Windows toast rectangular popups while Muelle is running, restoring Windows toast settings on exit.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Añadidos ajustes del Dock para ocultar Inicio, Descargas y Papelera, dejar de mantener
   Explorador fijado, elegir tres espaciados con previsualización y tres velocidades
@@ -3173,6 +3329,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.18]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 - A folder or window picker left open no longer re-sends its unchanged visuals
   to the compositor every 50–60 ms: once open, it redraws only when the item
   under the pointer changes, so Windows does no composition work while it rests.
@@ -3258,6 +3416,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   mandatory UAC elevation prompts remain visible.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Una carpeta o un selector de ventanas abierto ya no reenvía al compositor sus
   visuales sin cambios cada 50–60 ms: una vez abierto, solo se redibuja cuando
@@ -3346,6 +3506,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
+
 - Corregida la detección de cuentas OpenCode Go: se lee la credencial `opencode-go`,
   se respeta `XDG_DATA_HOME` y una variable de clave vacía permite usar la sesión
   guardada. Las consultas usan únicamente la clave guardada de Go o una clave
@@ -3361,6 +3523,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.17]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Added Google Search Console ownership verification to the website.
 - Automated WinGet manifest generation and submission for the first package and
@@ -3386,6 +3550,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   Tag releases now run the full CI checks before building and signing the installer.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Añadida la verificación de propiedad de Google Search Console en la web.
 - Automatizada la generación y el envío de manifiestos de WinGet para la primera
@@ -3416,6 +3582,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Initial automatic USB battery adapters for allowlisted Logitech Unifying/Bolt
   receivers and SteelSeries Nova 7 variants. Queries run in disposable processes,
   pause with the hidden menu bar and use a 60-second interval with error backoff.
@@ -3443,6 +3611,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   and wrongly cached ones are replaced on their own.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Adaptadores USB iniciales para receptores Logitech Unifying/Bolt y variantes
   SteelSeries Nova 7 identificadas. Consultas en procesos desechables, pausadas
@@ -3475,6 +3645,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Dragging apps out of the dock or a group now completes or cancels reliably
   even when a non-activating window misses mouse input outside its bounds.
   Press Escape to cancel a drag.
@@ -3506,6 +3678,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   once after updating.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Arrastrar apps fuera del dock o de un grupo ahora termina o se cancela de
   forma fiable aunque una ventana que no toma el foco pierda los eventos del
@@ -3543,6 +3717,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Clicking an app whose minimized window is still reported as foreground now
   restores it on the first click, including with one app open and minimized
   previews disabled (#12). File drag-hover uses the same native-state check.
@@ -3558,6 +3734,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   icon activation continues to use the most recently used window.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Pulsar el icono de una app minimizada que Windows aún indica como activa
   ahora la restaura al primer clic, incluso con una sola app abierta y las
@@ -3578,6 +3756,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.13]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - The menu bar's keyboard indicator opens a themed layout menu with the
   current keyboard marked and a link to Windows language settings. Changes
@@ -3610,6 +3790,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   in the background, as it does at startup.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - El indicador de teclado de la barra abre un menú con el estilo de Muelle,
   marca el teclado activo y permite abrir los ajustes de idioma de Windows.
@@ -3647,12 +3829,16 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Unplugging the charger now plays a short mascot reaction above the dock,
   including when unplugging also enables energy saver. It replaces an ongoing
   charging reaction and temporarily reveals an auto-hidden dock.
 - The first interactive installation opens Muelle Settings when it completes.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Al desconectar el cargador, la mascota también aparece sobre el dock,
   incluso si se activa el ahorro de energía a la vez. Sustituye la reacción
@@ -3662,6 +3848,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.11]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Removed the manual option to import apps pinned to the Windows taskbar from
   the dock's context menu. Changes to Windows taskbar pins still sync
@@ -3702,6 +3890,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   time measured from entering the dock initialization routine.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Se eliminó del menú contextual del dock la opción manual para añadir las
   apps fijadas en la barra de tareas de Windows. Los cambios en esos pines
@@ -3749,6 +3939,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Right-clicking an empty area of the dock now opens Task Manager or Taskbar
   settings.
 - Apps with multiple windows have a dedicated preview picker with more
@@ -3774,6 +3966,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   mouse move.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Al hacer clic derecho en un espacio vacío del dock, ahora puedes abrir el
   Administrador de tareas o la configuración de la barra de tareas.
@@ -3805,6 +3999,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.9]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Fixed: bringing back a minimized app from the dock could leave its window
   behind the one in front, as if it had closed again (Warp, for one). Since
@@ -3843,6 +4039,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   at once.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Corregido: al recuperar una app minimizada desde el dock, su ventana podía
   quedar detrás de la que estaba delante, como si se hubiera cerrado otra vez
@@ -3887,6 +4085,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Opening apps and shell file operations run in temporary helper processes so
   slow shell handlers and native progress dialogs keep the dock responsive.
   Transfers run in order; ordinary launch helpers time out after 30 seconds,
@@ -3928,6 +4128,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   them, and updating did not add them afterwards.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Abrir apps y ejecutar operaciones de archivos del shell se hace en procesos
   auxiliares temporales para mantener la respuesta del dock mientras el shell
@@ -3979,6 +4181,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Faster startup: Muelle now uses a Windows sign-in task instead of the Run
   key, and keeps the taskbar hidden when Windows shuts down or restarts.
 - Taskbar pins stay in sync with the dock, including changes made while Muelle
@@ -3996,6 +4200,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   screen, without jumping to a different size.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Inicio más rápido: Muelle ahora usa una tarea de Windows al iniciar sesión
   en lugar de la clave Run y mantiene oculta la barra de tareas al apagar o
@@ -4020,6 +4226,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Windows 10 support (version 1903 or later). The dock used to close right
   after starting there. On Windows 10 the dock and menu bar are solid instead
   of glass, since it has no backdrop blur for desktop apps.
@@ -4039,6 +4247,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   code-signing policy pages.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Soporte para Windows 10 (versión 1903 o posterior). Antes el dock se cerraba
   nada más arrancar ahí. En Windows 10 el dock y la barra superior son sólidos
@@ -4064,6 +4274,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - The dock appears sooner at startup (about 170 ms instead of 260-450 ms).
 - Lower idle CPU: windows changing their title (terminals, browsers) no longer
   make the dock re-read every window.
@@ -4078,6 +4290,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 - Settings: options that depend on another fold away under it.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - El dock aparece antes al arrancar (unos 170 ms en lugar de 260-450 ms).
 - Menos CPU en reposo: las ventanas que cambian de título (terminales,
@@ -4096,12 +4310,16 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Maintenance release: align Genie default documentation and tests with the
   shipped setting.
 - Website: add an Open Graph preview image and document the observed idle
   memory reading.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Versión de mantenimiento: alinear la documentación y las pruebas del efecto
   Genio con el ajuste publicado.
@@ -4111,6 +4329,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 ## [0.1.2]
 
 ### English
+
+- Clarify Russian labels for glass themes, Start and the menu bar.
 
 - Updates are announced in Settings: a banner above every section with
   "Update now", "Later" and "What's new", download progress, and a badge on
@@ -4127,6 +4347,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   nothing, because Windows drops simulated keys aimed at such apps.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Las actualizaciones se anuncian en Ajustes: un aviso encima de cada sección
   con «Actualizar ahora», «Más tarde» y «Novedades», progreso de la descarga y
@@ -4146,6 +4368,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - Menu bar: network (Wi-Fi strength, Ethernet or offline) and volume, updated
   as they change. Search, Task View and Widgets buttons appear when they are on
   in your Windows taskbar settings.
@@ -4160,6 +4384,8 @@ copia la sección de la versión que se publica a la release de GitHub.
   recent apps and animate opening apps.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Barra superior: red (intensidad del Wi-Fi, Ethernet o sin conexión) y volumen,
   actualizados al momento. Los botones de búsqueda, Vista de tareas y Widgets
@@ -4177,11 +4403,15 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- Clarify Russian labels for glass themes, Start and the menu bar.
+
 - First release: glass dock with magnification, live minimized-window
   thumbnails, optional Genie effect, menu bar, Settings app in English and
   Spanish, one-step installer and in-app updates.
 
 ### Español
+
+- Aclara los nombres en ruso de los temas de cristal, Inicio y la barra de menús.
 
 - Primera versión: dock de cristal con ampliación, miniaturas en vivo de las
   ventanas minimizadas, efecto genio opcional, barra superior, app de Ajustes en
