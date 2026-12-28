@@ -11,6 +11,7 @@ mod clients;
 mod codex;
 mod desktop;
 mod gemini;
+mod local_stats;
 mod monitor;
 mod opencode;
 mod process;
@@ -78,6 +79,8 @@ impl Window {
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProviderUsage {
     pub state: State,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_stats: Option<local_stats::Totals>,
     pub windows: Vec<Window>,
     pub fetched_at: Option<SystemTime>,
     /// Gemini CLI and Antigravity share a slot but have different quotas and cadences.
@@ -91,6 +94,7 @@ pub struct ProviderUsage {
 impl Default for ProviderUsage {
     fn default() -> Self {
         Self {
+            local_stats: None,
             state: State::Loading,
             windows: Vec::new(),
             fetched_at: None,
@@ -107,6 +111,9 @@ impl ProviderUsage {
 
     /// What the menu bar says: the current limit and, if asked, the weekly one.
     pub fn bar_text(&self, weekly: bool) -> String {
+        if let Some(stats) = &self.local_stats {
+            return stats.compact();
+        }
         let mut windows = self.windows_at(Utc::now());
         let Some(main) = windows.next() else {
             return "—".to_owned();
@@ -199,7 +206,9 @@ impl Snapshot {
     /// there is a percentage to show, and leaves the island alone until then.
     pub fn visible_providers(&self, mut active: ActiveProviders) -> ActiveProviders {
         for provider in Provider::ALL {
-            active.0[provider as usize] &= self.get(provider).main_window().is_some();
+            let reading = self.get(provider);
+            active.0[provider as usize] &=
+                reading.main_window().is_some() || reading.local_stats.is_some();
         }
         active
     }

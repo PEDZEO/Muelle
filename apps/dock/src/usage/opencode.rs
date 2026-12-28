@@ -15,9 +15,19 @@ pub(super) fn fetch_opencode(client: &Client) -> ProviderUsage {
     let api_key = env::var("OPENCODE_API_KEY").ok();
     let data_home = env::var_os("XDG_DATA_HOME").map(PathBuf::from);
     let home = home();
-    opencode_token(api_key.as_deref(), data_home.as_deref(), home.as_deref())
+    let reading = opencode_token(api_key.as_deref(), data_home.as_deref(), home.as_deref())
         .as_deref()
-        .map_or_else(sign_in, |token| fetch_opencode_go(client, token))
+        .map_or_else(sign_in, |token| fetch_opencode_go(client, token));
+    if reading.windows.is_empty()
+        && let Some(path) = opencode_auth_path(data_home.as_deref(), home.as_deref())
+        && let Some(stats) = super::local_stats::today(&path.with_file_name("opencode.db"))
+    {
+        return ProviderUsage {
+            local_stats: Some(stats),
+            ..ready(Vec::new())
+        };
+    }
+    reading
 }
 
 pub(super) fn fetch_opencode_go(client: &Client, token: &str) -> ProviderUsage {

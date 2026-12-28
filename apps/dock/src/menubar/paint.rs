@@ -241,6 +241,50 @@ pub(super) fn draw_usage_row(
             icon_size as f32,
         )?;
     }
+    if let Some(stats) = &usage.local_stats {
+        let ru = strings::language() == muelle_config::Language::Ru;
+        let label = if ru {
+            "OpenCode · сегодня"
+        } else {
+            "OpenCode · today"
+        };
+        let details = if ru {
+            format!("{} токенов · {} шагов", stats.tokens, stats.steps)
+        } else {
+            format!("{} tokens · {} steps", stats.tokens, stats.steps)
+        };
+        let retry = stats.remaining().map_or_else(
+            || {
+                if ru {
+                    "Остаток квоты неизвестен".to_owned()
+                } else {
+                    "Quota unavailable".to_owned()
+                }
+            },
+            |m| {
+                if ru {
+                    format!("Повтор через {} ч {} мин", m / 60, m % 60)
+                } else {
+                    format!("Retry in {}h {}m", m / 60, m % 60)
+                }
+            },
+        );
+        for (dy, value) in [(7., label), (27., details.as_str()), (45., retry.as_str())] {
+            add_panel_text(
+                gfx,
+                layers,
+                value,
+                left + px(53.),
+                y + px(dy),
+                scale,
+                if dy == 7. { 14. } else { 11.5 },
+                dy == 7.,
+                ink,
+                1.,
+            )?;
+        }
+        return Ok(());
+    }
     add_panel_text(
         gfx,
         layers,
