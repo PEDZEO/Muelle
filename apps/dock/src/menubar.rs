@@ -283,6 +283,7 @@ enum Action {
     HiddenIcons,
     TrayIcon(u64),
     InputLanguage,
+    LockKey,
     Microphone,
     Camera,
     Bluetooth,
@@ -317,6 +318,7 @@ pub struct MenuBarWidgets {
     pub notifications: bool,
     /// CPU, memory and network speed (`Config::menu_bar_system_monitor`).
     pub system_monitor: bool,
+    pub lock_keys: [bool; 2],
     /// A circle before the app's name (`Config::menu_bar_circle`).
     pub circle: bool,
     /// The circle opens a menu (`Config::menu_bar_circle_menu`).
@@ -362,6 +364,7 @@ impl Default for MenuBarWidgets {
             music_visualizer: false,
             notifications: false,
             system_monitor: false,
+            lock_keys: [false; 2],
             circle: true,
             circle_menu: true,
             icon: MenuBarIcon::Ring,
@@ -429,6 +432,7 @@ struct Look {
     quote: Option<String>,
     /// The input language indicator, when more than one is installed.
     input: Option<String>,
+    locks: [bool; 2],
     battery: Option<Battery>,
     status: Status,
     widgets: MenuBarWidgets,

@@ -373,14 +373,27 @@ impl Gfx {
     /// glyph directly ("中", "A", "あ", "한") when present, or the language code
     /// ("EN", "FR") otherwise, keeping neighboring menu bar icons stationary.
     pub fn input_brush(&self, text: &str, scale: f32, ink: Ink) -> Result<LabelBrush> {
-        let label = input_badge_label(text);
-        let font_size = if label.chars().count() >= 3 {
+        self.keyboard_badge_brush(input_badge_label(text), scale, ink, 24.0)
+    }
+
+    pub fn lock_brush(&self, label: &str, scale: f32, ink: Ink) -> Result<LabelBrush> {
+        self.keyboard_badge_brush(label, scale, ink, 32.0)
+    }
+
+    fn keyboard_badge_brush(
+        &self,
+        label: &str,
+        scale: f32,
+        ink: Ink,
+        logical_width: f32,
+    ) -> Result<LabelBrush> {
+        let font_size = if label.chars().count() >= 3 && logical_width < 32.0 {
             9.0 * scale
         } else {
             10.5 * scale
         };
         let utf16: Vec<u16> = label.encode_utf16().collect();
-        let width = (24.0 * scale).round();
+        let width = (logical_width * scale).round();
         let height = (16.0 * scale).round();
         let padding = (2.0 * scale).round();
         let stroke = scale.max(1.0);

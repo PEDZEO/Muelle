@@ -1048,6 +1048,8 @@ test("retired Windows status-item overrides expose no controls and create no sav
             texts[language].weatherShow,
             texts[language].menuBarNotifications,
             texts[language].menuBarAllDisplays,
+            "Caps Lock",
+            "Num Lock",
             texts[language].menuBarDimInactive,
             texts[language].menuBarLocalMusic,
             texts[language].menuBarCircle,
@@ -3807,6 +3809,22 @@ test("dock media card toggle works independently of the menu bar and exposes pla
     assert.equal(subRow(texts.en.menuBarMusicFolder).props.open, true);
   } finally {
     cleanup();
+  }
+});
+
+test("lock indicators save independently", async () => {
+  for (const [label, expected] of [
+    ["Caps Lock", { menuBarCapsLock: true }],
+    ["Num Lock", { menuBarNumLock: true }],
+  ]) {
+    const view = fixture("menubar", { menuBar: true });
+    const cleanup = await view.mount();
+    try {
+      view.change(label, true);
+      view.fire(32);
+      await settle();
+      assert.deepEqual(view.calls, [expected]);
+    } finally { cleanup(); }
   }
 });
 

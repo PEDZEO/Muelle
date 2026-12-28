@@ -550,7 +550,7 @@ impl MenuBar {
             }
             Some(Action::HiddenIcons) => launcher::toggle_hidden_icons(anchor),
             // Opened outside the app borrow.
-            Some(Action::InputLanguage | Action::Quote | Action::Weather) => {}
+            Some(Action::InputLanguage | Action::LockKey | Action::Quote | Action::Weather) => {}
             // Windows' own pages list which apps use each device.
             Some(Action::Microphone) => {
                 let _ = launcher::open_from("ms-settings:privacy-microphone", origin);
@@ -831,6 +831,7 @@ impl MenuBar {
                 .clone()
                 .or_else(|| self.quotes.text().map(str::to_owned)),
             input,
+            locks: keyboard_locks(self.widgets.lock_keys),
             battery: system::battery(),
             status: self.status,
             widgets: self.widgets,
@@ -905,7 +906,11 @@ impl MenuBar {
     /// Polls the foreground input layout/IME mode only on the primary visible
     /// bar when a language indicator is shown (2+ layouts or an IME).
     pub(super) fn sync_input_timer(&mut self, shown: bool, has_indicator: bool) {
-        let wanted = should_poll_input(shown, self.mirror.is_some(), has_indicator);
+        let wanted = should_poll_input(
+            shown,
+            self.mirror.is_some(),
+            has_indicator || self.widgets.lock_keys.contains(&true),
+        );
         if wanted == self.input_timer_active {
             return;
         }
@@ -927,13 +932,15 @@ impl MenuBar {
             return self.refresh(gfx);
         };
         let input = system::input_language();
-        if input == look.input {
+        let locks = keyboard_locks(self.widgets.lock_keys);
+        if input == look.input && locks == look.locks {
             return Ok(());
         }
         let mut look = look.clone();
         let shown = self.visible && (!self.auto_hide || self.revealed);
         self.sync_input_timer(shown, input.is_some());
         look.input = input;
+        look.locks = locks;
         self.apply_look(gfx, look)
     }
 
@@ -1270,6 +1277,17 @@ pub(super) fn track_gap_left(gone_for: Duration) -> Option<Duration> {
         .filter(|left| !left.is_zero())
 }
 
+fn keyboard_locks(enabled: [bool; 2]) -> [bool; 2] {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CAPITAL, VK_NUMLOCK};
+    // SAFETY: Read just the toggle bits on the existing input timer.
+    unsafe {
+        [
+            enabled[0] && GetKeyState(i32::from(VK_CAPITAL.0)) & 1 != 0,
+            enabled[1] && GetKeyState(i32::from(VK_NUMLOCK.0)) & 1 != 0,
+        ]
+    }
+}
+
 fn should_poll_input(shown: bool, is_mirror: bool, has_indicator: bool) -> bool {
     shown && !is_mirror && has_indicator
 }
@@ -1277,6 +1295,14 @@ fn should_poll_input(shown: bool, is_mirror: bool, has_indicator: bool) -> bool 
 #[cfg(test)]
 mod input_timer_tests {
     use super::should_poll_input;
+    #[test]
+    fn disabled_locks_never_render() {
+        assert_eq!(super::keyboard_locks([false; 2]), [false; 2]);
+        assert!(!super::keyboard_locks([true, false])[1]);
+        assert!(!super::keyboard_locks([false, true])[0]);
+        assert!(!should_poll_input(false, false, true));
+        assert!(!should_poll_input(true, true, true));
+    }
 
     #[test]
     fn polls_only_on_visible_primary_bar_when_language_indicator_is_shown() {

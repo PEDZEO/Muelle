@@ -443,6 +443,11 @@ impl MenuBar {
             };
             items.push((item, Action::AccessoryIndicator));
         }
+        for (on, label) in look.locks.into_iter().zip(["CAP", "NUM"]) {
+            if on {
+                items.push((gfx.input_brush(label, size, ink)?, Action::LockKey));
+            }
+        }
         if let Some(language) = &look.input {
             items.push((gfx.input_brush(language, size, ink)?, Action::InputLanguage));
         }

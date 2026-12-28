@@ -2088,6 +2088,12 @@ export function App() {
                     />
                   </FeatureTiles>
                 </SubRow>
+                <SubRow label="Caps Lock" open={config.menuBar}>
+                  <Toggle label="Caps Lock" checked={config.menuBarCapsLock ?? false} onChange={(menuBarCapsLock) => update({ menuBarCapsLock })} />
+                </SubRow>
+                <SubRow label="Num Lock" open={config.menuBar}>
+                  <Toggle label="Num Lock" checked={config.menuBarNumLock ?? false} onChange={(menuBarNumLock) => update({ menuBarNumLock })} />
+                </SubRow>
                 <SubRow
                   label={t.menuBarDimInactive}
                   hint={t.menuBarDimInactiveHint}

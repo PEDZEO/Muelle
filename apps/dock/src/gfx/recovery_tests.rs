@@ -41,6 +41,11 @@ fn input_labels_use_the_same_slot_across_ime_modes_and_dpi() -> Result<()> {
     let gfx = Gfx::new()?;
     for scale in [0.7, 1.0, 1.25, 1.5, 2.0, 2.5] {
         for ink in [Ink::Dark, Ink::Light] {
+            for label in ["CAP", "NUM"] {
+                let badge = gfx.lock_brush(label, scale, ink)?;
+                assert_eq!(badge.width, (32.0 * scale).round());
+                assert_eq!(badge.height, (16.0 * scale).round());
+            }
             let english = gfx.input_brush("EN", scale, ink)?;
             assert_eq!(english.width, (24.0 * scale).round());
             assert_eq!(english.height, (16.0 * scale).round());
