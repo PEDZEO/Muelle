@@ -317,6 +317,7 @@ pub struct MenuBarWidgets {
     pub notifications: bool,
     /// CPU, memory and network speed (`Config::menu_bar_system_monitor`).
     pub system_monitor: bool,
+    pub island_only: bool,
     /// A circle before the app's name (`Config::menu_bar_circle`).
     pub circle: bool,
     /// The circle opens a menu (`Config::menu_bar_circle_menu`).
@@ -362,6 +363,7 @@ impl Default for MenuBarWidgets {
             music_visualizer: false,
             notifications: false,
             system_monitor: false,
+            island_only: false,
             circle: true,
             circle_menu: true,
             icon: MenuBarIcon::Ring,
@@ -1128,6 +1130,7 @@ pub struct MenuBar {
     window_source: isize,
     window_color: Option<[u8; 3]>,
     visual_height: i32,
+    island_region: Option<[i32; 6]>,
     triggers_span: Span,
     /// The AI capsules apart from the island; empty without them.
     usage_span: Span,

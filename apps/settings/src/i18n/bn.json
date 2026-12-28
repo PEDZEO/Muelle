@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "সক্রিয় উইন্ডো ঢেকে দিলে লুকায়। ওপরের কিনারা থেকে দেখান।",
   "menuBarAllDisplays": "সব ডিসপ্লেতে",
   "menuBarAllDisplaysHint": "প্রতিটি স্ক্রিনে বার দেখায়।",
+  "menuBarIslandOnly": "মেনু বার ছাড়া Dynamic Island",
+  "dockTray": "লুকানো আইকনের বোতাম",
   "menuBarDimInactive": "অন্য ডিসপ্লেতে ম্লান করুন",
   "menuBarDimInactiveHint": "macOS-এর মতো, যে ডিসপ্লেতে আপনি কাজ করছেন না তার বার ম্লান হয়ে যায়।",
   "menuBarWindowTint": "উইন্ডোর রঙের সাথে মিলান",

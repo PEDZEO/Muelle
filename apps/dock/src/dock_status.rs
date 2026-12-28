@@ -66,6 +66,8 @@ impl StatusAction {
 /// Snapshot of system status rendered by the Dock Status Card.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StatusSnapshot {
+    pub tray_only: bool,
+    pub tray_enabled: bool,
     pub edge: DockEdge,
     pub network: Network,
     pub volume: Option<Volume>,
@@ -88,6 +90,8 @@ pub struct StatusSnapshot {
 impl Default for StatusSnapshot {
     fn default() -> Self {
         Self {
+            tray_only: false,
+            tray_enabled: true,
             edge: DockEdge::Bottom,
             network: Network::Offline,
             volume: None,
@@ -138,7 +142,12 @@ pub fn layout_rows(snapshot: &StatusSnapshot) -> (Vec<StatusAction>, Vec<StatusA
     top.push(StatusAction::QuickSettings);
 
     // Secondary system area (row 1).
-    bottom.push(StatusAction::HiddenIcons);
+    if snapshot.tray_only {
+        return (vec![StatusAction::HiddenIcons], vec![]);
+    }
+    if snapshot.tray_enabled {
+        bottom.push(StatusAction::HiddenIcons);
+    }
     if snapshot.input.is_some() {
         bottom.push(StatusAction::InputLanguage);
     }
@@ -227,6 +236,15 @@ pub fn compute_cells(
     height: f32,
     compact: bool,
 ) -> Vec<Cell> {
+    if snapshot.tray_only {
+        return vec![Cell {
+            action: StatusAction::HiddenIcons,
+            x: 0.,
+            y: 0.,
+            width,
+            height,
+        }];
+    }
     let mut cells = Vec::new();
 
     if compact || width <= height {
@@ -685,8 +703,25 @@ fn paint_cell_content(
 mod tests {
     use super::*;
 
+    #[test]
+    fn independent_tray() {
+        let mut s = StatusSnapshot {
+            tray_enabled: false,
+            ..Default::default()
+        };
+        assert!(!layout_rows(&s).1.contains(&StatusAction::HiddenIcons));
+        s.tray_only = true;
+        s.tray_enabled = true;
+        for side in [true, false] {
+            let cells = compute_cells(&s, 48., 48., side);
+            assert_eq!(cells.len(), 1);
+            assert_eq!(cells[0].action, StatusAction::HiddenIcons);
+        }
+    }
     fn laptop_snapshot() -> StatusSnapshot {
         StatusSnapshot {
+            tray_only: false,
+            tray_enabled: true,
             edge: DockEdge::Bottom,
             network: Network::Wifi {
                 bars: 3,

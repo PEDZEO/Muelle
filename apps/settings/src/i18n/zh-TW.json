@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "活動視窗占用其區域時隱藏。將指標移至頂部邊緣可顯示。",
   "menuBarAllDisplays": "在所有顯示器上",
   "menuBarAllDisplaysHint": "在每個螢幕上顯示選單欄。",
+  "menuBarIslandOnly": "僅顯示動態島，隱藏選單列",
+  "dockTray": "隱藏的系統匣圖示按鈕",
   "menuBarDimInactive": "在其他顯示器上變暗",
   "menuBarDimInactiveHint": "與 macOS 一樣，你未在使用的顯示器上的選單欄會變暗。",
   "menuBarWindowTint": "跟隨視窗顏色",

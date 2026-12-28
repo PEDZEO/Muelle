@@ -1041,6 +1041,7 @@ test("retired Windows status-item overrides expose no controls and create no sav
           controls.map((node) => node.props.label),
           [
             texts[language].menuBarShow,
+            texts[language].menuBarIslandOnly,
             texts[language].menuBarMusic,
             texts[language].aiUsage,
             texts[language].accessoryBattery,
@@ -3810,6 +3811,21 @@ test("dock media card toggle works independently of the menu bar and exposes pla
   }
 });
 
+test("tray and island can be enabled independently", async () => {
+  for (const [section, label, expected] of [
+    ["dock", texts.en.dockTray, { dockTray: true }],
+    ["menubar", texts.en.menuBarIslandOnly, { menuBar: true, menuBarIslandOnly: true }],
+  ]) {
+    const view = fixture(section, { menuBar: false, dockStatus: false });
+    const cleanup = await view.mount();
+    try {
+      view.change(label, true);
+      view.fire(32); await settle();
+      assert.deepEqual(view.calls, [expected]);
+    } finally { cleanup(); }
+  }
+});
+
 test("dock status card toggle works independently of the menu bar and exposes notifications option", async () => {
   const view = fixture("dock", { menuBar: false, dockStatus: false });
   const cleanup = await view.mount();
@@ -3823,7 +3839,7 @@ test("dock status card toggle works independently of the menu bar and exposes no
     view.change(texts.en.dockStatus, true);
     view.fire(32);
     await settle();
-    assert.deepEqual(view.calls, [{ dockStatus: true }]);
+    assert.deepEqual(view.calls, [{ dockStatus: true, dockTray: false }]);
     assert.equal(subRow(texts.en.menuBarNotifications).props.open, true);
     assert.equal(subRow(texts.en.accessoryBattery).props.open, true);
   } finally {

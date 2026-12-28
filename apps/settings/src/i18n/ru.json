@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "Скрывается, когда перекрыта активным окном. Показывается по указателю на краю экрана.",
   "menuBarAllDisplays": "На всех экранах",
   "menuBarAllDisplaysHint": "Показывать строку меню на всех экранах.",
+  "menuBarIslandOnly": "Только Dynamic Island без верхней панели",
+  "dockTray": "Кнопка скрытых значков трея",
   "menuBarDimInactive": "Затемнять на других дисплеях",
   "menuBarDimInactiveHint": "Как в macOS, панель дисплея, на котором вы не работаете, затемняется.",
   "menuBarWindowTint": "Окрашивать в цвет окна",

@@ -280,6 +280,9 @@ pub struct Config {
     /// keyboard language, battery, privacy) grouped as a compact Control Center
     /// card in the Dock (issue #314). Off by default.
     pub dock_status: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dock_tray: Option<bool>,
+    pub menu_bar_island_only: bool,
     /// Live system monitor card (CPU %, RAM %, and network throughput) at the
     /// Dock's end (issue #314). Off by default.
     pub dock_system_monitor: bool,
@@ -371,6 +374,11 @@ pub struct Config {
 }
 
 impl Config {
+    #[must_use]
+    pub fn status_card(&self) -> bool {
+        self.dock_status || self.dock_tray == Some(true)
+    }
+
     /// Whether Claude Code's notices have somewhere to show: the menu bar, or
     /// the Dock's AI usage card without one.
     #[must_use]
@@ -425,7 +433,7 @@ impl Config {
                 DockWidget::Shelf => self.dock_shelf,
                 DockWidget::Quote => self.dock_quote && !self.quotes.is_empty(),
                 DockWidget::Accessories => self.dock_accessories,
-                DockWidget::Status => self.dock_status,
+                DockWidget::Status => self.status_card(),
                 DockWidget::Unknown => false,
             };
             on && has_content(widget)
@@ -786,6 +794,8 @@ impl Default for Config {
             dock_quote: false,
             dock_accessories: false,
             dock_status: false,
+            dock_tray: None,
+            menu_bar_island_only: false,
             dock_widget_order: DockWidget::ALL.to_vec(),
             menu_bar_tray_order: Vec::new(),
             weather_temperature_unit: WeatherTemperatureUnit::Celsius,

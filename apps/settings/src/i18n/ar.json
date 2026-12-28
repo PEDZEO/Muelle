@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "يختفي إذا غطّته النافذة النشطة. أظهره من الحافة العلوية.",
   "menuBarAllDisplays": "على كل الشاشات",
   "menuBarAllDisplaysHint": "يعرض الشريط على كل شاشة.",
+  "menuBarIslandOnly": "Dynamic Island بدون شريط القوائم",
+  "dockTray": "زر الأيقونات المخفية",
   "menuBarDimInactive": "تعتيم على الشاشات الأخرى",
   "menuBarDimInactiveHint": "كما في macOS، يُعتَّم شريط الشاشة التي لا تعمل عليها.",
   "menuBarWindowTint": "مطابقة لون النافذة",

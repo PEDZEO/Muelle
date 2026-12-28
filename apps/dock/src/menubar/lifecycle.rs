@@ -247,6 +247,7 @@ impl MenuBar {
             panel_exit: None,
             panel_epoch: 0,
             visual_height: 0,
+            island_region: None,
             triggers_span: Span::default(),
             usage_span: Span::default(),
             shelf_span: Span::default(),
@@ -477,7 +478,7 @@ impl MenuBar {
     /// are maximized below it: only while it neither auto-hides nor hides
     /// intelligently.
     pub(super) fn reserves(&self) -> bool {
-        !self.hide_setting && !self.smart
+        !self.widgets.island_only && !self.hide_setting && !self.smart
     }
 
     /// Where the bar is on screen, shown or not.
@@ -930,6 +931,9 @@ impl MenuBar {
         self.refresh(gfx)
     }
 
+    pub fn island_only(&self) -> bool {
+        self.widgets.island_only
+    }
     pub fn set_widgets(&mut self, gfx: &Gfx, widgets: MenuBarWidgets) -> Result<()> {
         for mirror in &mut self.mirrors {
             mirror.set_widgets(gfx, widgets)?;

@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "활성 창과 겹칠 때 숨겨지며, 상단 가장자리에 포인터를 올리면 나타납니다.",
   "menuBarAllDisplays": "모든 디스플레이에 표시",
   "menuBarAllDisplaysHint": "연결된 각 디스플레이에 메뉴 막대를 표시합니다.",
+  "menuBarIslandOnly": "메뉴 막대 없이 Dynamic Island 표시",
+  "dockTray": "숨겨진 아이콘 버튼",
   "menuBarDimInactive": "비활성 디스플레이 어둡게",
   "menuBarDimInactiveHint": "macOS처럼 현재 작업 중이 아닌 디스플레이의 메뉴 막대를 흐리게 표시합니다.",
   "menuBarWindowTint": "창 색상에 맞추기",

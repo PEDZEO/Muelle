@@ -2675,6 +2675,42 @@ fn native_menu_bar_hwnd_height_matches_visible_strip_when_idle() -> Result<()> {
         expected_bar_height,
         "closed popup must shrink HWND back to the visible bar strip"
     );
+    look.widgets.island_only = true;
+    look.widgets.island = true;
+    bar.widgets = look.widgets;
+    assert!(!bar.reserves());
+    for popup in [None, Some(Island::Music), None] {
+        look.panel = popup;
+        bar.build(&gfx, &look)?;
+        assert!(bar.zones.is_empty());
+        assert!(bar.triggers_span.width() > 0.);
+        use windows::Win32::Graphics::Gdi::{
+            CreateRectRgn, DeleteObject, GetWindowRgn, PtInRegion,
+        };
+        // SAFETY: Own the copy of the window region until DeleteObject.
+        unsafe {
+            let r = CreateRectRgn(0, 0, 0, 0);
+            let valid = GetWindowRgn(bar.hwnd, r).0;
+            let left = PtInRegion(r, 1, 1).as_bool();
+            let right = PtInRegion(r, 1918, 1).as_bool();
+            let center = PtInRegion(
+                r,
+                ((bar.triggers_span.left + bar.triggers_span.right) / 2.) as i32,
+                10,
+            )
+            .as_bool();
+            let lower = PtInRegion(
+                r,
+                ((bar.panel_span.left + bar.panel_span.right) / 2.) as i32,
+                expected_bar_height + 10,
+            )
+            .as_bool();
+            let _ = DeleteObject(r.into());
+            assert_ne!(valid, 0);
+            assert!(!left && !right && center);
+            assert_eq!(lower, popup.is_some());
+        }
+    }
 
     bar.set_visible(false)?;
     Ok(())

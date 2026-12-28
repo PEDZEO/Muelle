@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "活动窗口占用其区域时隐藏。将指针移至顶部边缘可显示。",
   "menuBarAllDisplays": "在所有显示器上",
   "menuBarAllDisplaysHint": "在每个屏幕上显示菜单栏。",
+  "menuBarIslandOnly": "仅显示灵动岛，隐藏菜单栏",
+  "dockTray": "隐藏的托盘图标按钮",
   "menuBarDimInactive": "在其他显示器上变暗",
   "menuBarDimInactiveHint": "与 macOS 一样，你未在使用的显示器上的菜单栏会变暗。",
   "menuBarWindowTint": "跟随窗口颜色",

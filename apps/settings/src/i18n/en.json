@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "Hides when the active window overlaps it. Show it from the top edge.",
   "menuBarAllDisplays": "On every display",
   "menuBarAllDisplaysHint": "Shows the bar on each display.",
+  "menuBarIslandOnly": "Dynamic Island without the menu bar",
+  "dockTray": "Hidden tray icons button",
   "menuBarDimInactive": "Dim on other displays",
   "menuBarDimInactiveHint": "As on macOS, the bar of a display you are not working on dims.",
   "menuBarWindowTint": "Match the window colour",

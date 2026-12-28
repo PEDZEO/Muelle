@@ -119,6 +119,12 @@ impl App {
     /// match `config.dock_status`. Zero handles or callbacks while disabled.
     pub(super) fn sync_dock_status_watchers(&mut self) {
         let wanted = self.config.dock_status;
+        if !wanted {
+            self.dock_status.snapshot = StatusSnapshot {
+                tray_only: true,
+                ..Default::default()
+            };
+        }
         if wanted == self.dock_status.watchers_active {
             if wanted {
                 self.refresh_dock_status_snapshot();
@@ -164,6 +170,8 @@ impl App {
             self.dock_status.notifications_seen = 0;
         }
         let next = StatusSnapshot {
+            tray_only: false,
+            tray_enabled: self.config.dock_tray.unwrap_or(true),
             edge: self
                 .stage
                 .as_ref()
@@ -314,7 +322,7 @@ impl App {
     }
 
     fn sync_main_status(&mut self) {
-        let shown = self.config.dock_status && self.cards_allowed();
+        let shown = self.config.status_card() && self.cards_allowed();
         let Some(stage) = self.stage.as_ref().filter(|_| shown) else {
             self.suspend_dock_status();
             return;
@@ -756,6 +764,7 @@ impl App {
                     serde_json::Map::from_iter([("dockStatus".to_owned(), false.into())]),
                 )?;
                 self.config.dock_status = false;
+                self.config.dock_tray = Some(false);
                 self.sync_dock_status_watchers();
                 self.refresh_dock()?;
                 self.hide_if_unused()?;

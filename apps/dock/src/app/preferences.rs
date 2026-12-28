@@ -395,14 +395,17 @@ impl App {
             island_hover_expand: self.config.menu_bar_island_hover_expand,
             music_visualizer: self.config.menu_bar_music_visualizer,
             notifications: self.config.menu_bar_notifications,
-            system_monitor: self.config.menu_bar_system_monitor,
+            system_monitor: self.config.menu_bar_system_monitor
+                && !self.config.menu_bar_island_only,
+            island_only: self.config.menu_bar_island_only,
             circle: self.config.menu_bar_circle,
             circle_menu: self.config.menu_bar_circle_menu,
             icon: self.config.menu_bar_icon,
             window_tint: self.config.menu_bar_window_tint,
-            island: self.config.menu_bar_island,
+            island: self.config.menu_bar_island || self.config.menu_bar_island_only,
             island_position: self.config.menu_bar_island_position,
-            usage_separate: self.config.menu_bar_usage_separate,
+            usage_separate: self.config.menu_bar_usage_separate
+                && !self.config.menu_bar_island_only,
             usage_position: self.config.menu_bar_usage_position,
             usage_grouping: self.config.menu_bar_usage_grouping,
             usage_gauge: self.config.menu_bar_usage_gauge,
@@ -441,6 +444,13 @@ impl App {
         self.sync_dock_status_watchers();
         self.sync_usage_monitor();
         self.sync_shelf_listener();
+        if self
+            .menubar
+            .as_ref()
+            .is_some_and(|bar| bar.island_only() != widgets.island_only)
+        {
+            self.menubar = None;
+        }
         if !self.config.menu_bar {
             self.menubar = None;
         } else if self.menubar.is_none() {
@@ -452,7 +462,7 @@ impl App {
             self.menubar = MenuBar::create_with_media(
                 &self.gfx,
                 bar_media,
-                self.config.menu_bar_auto_hide,
+                !widgets.island_only && self.config.menu_bar_auto_hide,
                 widgets,
             )
             .inspect_err(|error| eprintln!("muelle: barra superior: {error:#}"))
@@ -476,8 +486,12 @@ impl App {
                 .map(|session| session.label(std::time::Instant::now()));
             let applied = bar
                 .set_tray_order(&self.gfx, &self.config.tray_order())
-                .and_then(|()| bar.set_auto_hide(self.config.menu_bar_auto_hide))
-                .and_then(|()| bar.set_smart_hide(self.config.menu_bar_smart_hide))
+                .and_then(|()| {
+                    bar.set_auto_hide(!widgets.island_only && self.config.menu_bar_auto_hide)
+                })
+                .and_then(|()| {
+                    bar.set_smart_hide(!widgets.island_only && self.config.menu_bar_smart_hide)
+                })
                 .and_then(|()| bar.set_usage_monitor(&self.gfx, bar_usage))
                 .and_then(|()| bar.set_media_watch(&self.gfx, bar_media))
                 .and_then(|()| {

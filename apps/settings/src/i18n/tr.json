@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "Etkin pencere üzerine geldiğinde gizlenir. Üst kenardan gösterebilirsiniz.",
   "menuBarAllDisplays": "Her ekranda",
   "menuBarAllDisplaysHint": "Çubuğu her ekranda gösterir.",
+  "menuBarIslandOnly": "Menü çubuğu olmadan Dynamic Island",
+  "dockTray": "Gizli simgeler düğmesi",
   "menuBarDimInactive": "Diğer ekranlarda soluklaştır",
   "menuBarDimInactiveHint": "macOS’teki gibi, çalışmadığınız ekranın çubuğu soluklaşır.",
   "menuBarWindowTint": "Pencere rengine uydur",

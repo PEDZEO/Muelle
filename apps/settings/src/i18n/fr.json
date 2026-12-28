@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "Se masque si la fenêtre active la recouvre. Affichez-la depuis le bord supérieur.",
   "menuBarAllDisplays": "Sur tous les écrans",
   "menuBarAllDisplaysHint": "Affiche la barre sur chaque écran.",
+  "menuBarIslandOnly": "Dynamic Island sans barre de menus",
+  "dockTray": "Bouton des icônes masquées",
   "menuBarDimInactive": "Atténuer sur les autres écrans",
   "menuBarDimInactiveHint": "Comme sur macOS, la barre d’un écran sur lequel vous ne travaillez pas s’atténue.",
   "menuBarWindowTint": "Prendre la couleur de la fenêtre",

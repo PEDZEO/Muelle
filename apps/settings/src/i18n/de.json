@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "Wird ausgeblendet, wenn das aktive Fenster sie überlappt. Am oberen Bildschirmrand wieder einblenden.",
   "menuBarAllDisplays": "Auf allen Bildschirmen",
   "menuBarAllDisplaysHint": "Zeigt die Menüleiste auf jedem Bildschirm an.",
+  "menuBarIslandOnly": "Dynamic Island ohne Menüleiste",
+  "dockTray": "Schaltfläche für ausgeblendete Symbole",
   "menuBarDimInactive": "Auf anderen Bildschirmen abdunkeln",
   "menuBarDimInactiveHint": "Wie bei macOS wird die Menüleiste auf einem Bildschirm abgedunkelt, auf dem du gerade nicht arbeitest.",
   "menuBarWindowTint": "Fensterfarbe übernehmen",

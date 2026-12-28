@@ -300,6 +300,8 @@ export interface Config {
   dockAccessories?: boolean;
   /** Compact system status controls card in the Dock (issue #314). */
   dockStatus?: boolean;
+  dockTray?: boolean | null;
+  menuBarIslandOnly?: boolean;
   /** A card that keeps copies of the files dropped on it (issue #314). */
   dockShelf?: boolean;
   /** One of the user's own phrases as a card. */

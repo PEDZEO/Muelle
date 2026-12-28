@@ -1740,7 +1740,7 @@ export function App() {
                   <Toggle
                     label={t.dockStatus}
                     checked={config.dockStatus ?? false}
-                    onChange={(dockStatus) => update({ dockStatus })}
+                    onChange={(dockStatus) => update({ dockStatus, dockTray: config.dockTray ?? config.dockStatus ?? false })}
                   />
                 </Row>
                 <SubRow
@@ -1769,6 +1769,10 @@ export function App() {
                     }
                   />
                 </SubRow>
+                <Row icon={<SettingIcon name="menu" />} label={t.dockTray}>
+                  <Toggle label={t.dockTray} checked={config.dockTray ?? config.dockStatus ?? false}
+                    onChange={(dockTray) => update({ dockTray })} />
+                </Row>
               </Card>
               <Card>
                 <FeatureTiles label={t.dockItems} columns={4}>
@@ -1955,14 +1959,19 @@ export function App() {
                 >
                   <Toggle
                     label={t.menuBarShow}
-                    checked={config.menuBar}
-                    onChange={(menuBar) => update({ menuBar })}
+                    checked={config.menuBar && !config.menuBarIslandOnly}
+                    onChange={(menuBar) => update({ menuBar, menuBarIslandOnly: false })}
+                  />
+                </Row>
+                <Row icon={<SettingIcon name="menu" />} label={t.menuBarIslandOnly}>
+                  <Toggle label={t.menuBarIslandOnly} checked={config.menuBar && !!config.menuBarIslandOnly}
+                    onChange={(menuBarIslandOnly) => update({ menuBar: true, menuBarIslandOnly })}
                   />
                 </Row>
                 <SubRow
                   label={t.menuBarHidingMode}
                   stacked
-                  open={config.menuBar}
+                  open={config.menuBar && !config.menuBarIslandOnly}
                 >
                   <VisualChoices<DockHidingMode>
                     label={t.menuBarHidingMode}

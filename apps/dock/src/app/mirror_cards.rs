@@ -52,7 +52,7 @@ impl App {
         Sizes {
             weather_compact: self.config.weather_compact,
             tight: 0,
-            status_columns: if self.config.dock_status {
+            status_columns: if self.config.status_card() {
                 self.dock_status_columns(edge)
             } else {
                 0

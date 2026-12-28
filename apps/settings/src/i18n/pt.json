@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "Oculta-se quando a janela ativa a cobre. Exiba pela borda superior.",
   "menuBarAllDisplays": "Em todas as telas",
   "menuBarAllDisplaysHint": "Mostra a barra em cada tela.",
+  "menuBarIslandOnly": "Dynamic Island sem barra de menus",
+  "dockTray": "Botão de ícones ocultos",
   "menuBarDimInactive": "Atenuar nas outras telas",
   "menuBarDimInactiveHint": "Como no macOS, a barra de uma tela em que você não está trabalhando fica atenuada.",
   "menuBarWindowTint": "Usar a cor da janela",

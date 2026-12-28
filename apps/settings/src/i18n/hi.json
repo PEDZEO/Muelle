@@ -107,6 +107,8 @@
   "menuBarHidingIntelligentHint": "सक्रिय विंडो के ढकने पर छिपता है। ऊपर के किनारे से दिखाएँ।",
   "menuBarAllDisplays": "सभी डिस्प्ले पर",
   "menuBarAllDisplaysHint": "हर स्क्रीन पर बार दिखाता है।",
+  "menuBarIslandOnly": "मेन्यू बार के बिना Dynamic Island",
+  "dockTray": "छिपे आइकन का बटन",
   "menuBarDimInactive": "अन्य डिस्प्ले पर मंद करें",
   "menuBarDimInactiveHint": "macOS की तरह, जिस डिस्प्ले पर आप काम नहीं कर रहे उसका बार मंद हो जाता है।",
   "menuBarWindowTint": "विंडो के रंग से मिलाएँ",
